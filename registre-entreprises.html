@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registre des Entreprises — Recherche &amp; Export</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c2a3a;
+  --ink-soft:#33465a;
+  --paper:#f6f2e6;
+  --paper-dark:#eae2cc;
+  --card:#fffdf7;
+  --line:#d9cfae;
+  --stamp:#8c2f39;
+  --stamp-soft:#b5555f;
+  --approve:#3f6d4e;
+  --text:#26261f;
+  --muted:#6e6a58;
+  --mono:'IBM Plex Mono', monospace;
+  --serif:'Fraunces', Georgia, serif;
+  --sans:'Inter', -apple-system, sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--text);font-family:var(--sans);}
+::selection{background:var(--stamp);color:#fff;}
+
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 80px;}
+
+/* ---- header ---- */
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:18px;}
+.brand-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--stamp);margin:0 0 6px;}
+h1{font-family:var(--serif);font-weight:600;font-size:34px;margin:0;color:var(--ink);letter-spacing:-.01em;}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:520px;}
+.stamp{
+  position:relative;width:132px;height:132px;border-radius:50%;
+  border:3px solid var(--stamp);color:var(--stamp);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--mono);transform:rotate(-8deg);flex:none;
+  background:repeating-linear-gradient(45deg, rgba(140,47,57,.04), rgba(140,47,57,.04) 6px, transparent 6px, transparent 12px);
+}
+.stamp::before{content:"";position:absolute;inset:6px;border:1px dashed var(--stamp-soft);border-radius:50%;}
+.stamp .n{font-size:30px;font-weight:600;line-height:1;}
+.stamp .l{font-size:9px;letter-spacing:.08em;text-transform:uppercase;margin-top:4px;text-align:center;padding:0 10px;}
+
+/* ---- tabs ---- */
+.tabs{display:flex;gap:4px;margin-top:26px;flex-wrap:wrap;}
+.tab-btn{
+  font-family:var(--sans);font-weight:600;font-size:13.5px;color:var(--muted);
+  background:var(--paper-dark);border:1px solid var(--line);border-bottom:none;
+  padding:10px 18px;border-radius:8px 8px 0 0;cursor:pointer;position:relative;top:1px;
+}
+.tab-btn.active{background:var(--card);color:var(--ink);border-color:var(--ink);}
+.tab-btn:hover:not(.active){color:var(--ink);}
+
+.panel{background:var(--card);border:1px solid var(--ink);border-radius:0 8px 8px 8px;padding:26px;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+.section-title{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink);margin:0 0 4px;}
+.section-sub{font-size:12.5px;color:var(--muted);margin:0 0 18px;}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 20px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field.wide{grid-column:1/-1;}
+.field label{font-size:12.5px;font-weight:600;color:var(--ink-soft);}
+.field .hint{font-size:11px;color:var(--muted);margin-top:-2px;}
+input[type=text],input[type=number],select{
+  font-family:var(--mono);font-size:13.5px;color:var(--text);
+  border:1px solid var(--line);background:#fffef9;border-radius:6px;padding:9px 10px;
+  outline:none;transition:border-color .15s;
+}
+input:focus,select:focus{border-color:var(--stamp);}
+select{font-family:var(--sans);}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{
+  font-family:var(--mono);font-size:12px;padding:6px 11px;border-radius:20px;
+  border:1px solid var(--line);background:#fffef9;color:var(--muted);cursor:pointer;user-select:none;
+  transition:all .12s;
+}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+.chip:hover:not(.on){border-color:var(--ink-soft);color:var(--ink);}
+
+hr.divider{border:none;border-top:1px dashed var(--line);margin:24px 0;}
+
+.checklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 14px;
+  max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fffef9;}
+label.chk-item{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-radius:6px;cursor:pointer;font-size:13px;}
+label.chk-item:hover{background:var(--paper);}
+label.chk-item input{margin-top:3px;accent-color:var(--stamp);}
+.chk-code{font-family:var(--mono);font-weight:700;color:var(--stamp);}
+.chk-desc{display:block;font-size:11px;color:var(--muted);margin-top:1px;}
+
+.naf-search{position:relative;}
+.naf-search input{width:100%;}
+.naf-suggestions{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;max-height:320px;overflow-y:auto;
+  background:#fffef9;border:1px solid var(--ink);border-radius:8px;box-shadow:0 8px 24px rgba(28,42,58,.18);
+}
+.naf-option{padding:8px 12px;cursor:pointer;font-size:12.5px;border-bottom:1px solid var(--line);display:flex;gap:8px;}
+.naf-option:last-child{border-bottom:none;}
+.naf-option:hover{background:var(--paper);}
+.naf-option .naf-code{font-family:var(--mono);font-weight:700;color:var(--stamp);flex:none;}
+.naf-option .naf-sec{font-family:var(--mono);font-size:10px;color:var(--muted);flex:none;align-self:center;}
+.naf-empty{padding:10px 12px;font-size:12px;color:var(--muted);}
+#nafSelected{margin-top:10px;}
+#nafSelected .chip{background:var(--ink);border-color:var(--ink);color:#fff;cursor:default;display:flex;align-items:center;gap:6px;}
+#nafSelected .chip .rm{cursor:pointer;font-weight:700;opacity:.7;}
+#nafSelected .chip .rm:hover{opacity:1;}
+
+/* ---- actionbar ---- */
+.actionbar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:26px;
+  padding-top:20px;border-top:2px solid var(--ink);
+}
+.field-inline{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);}
+.field-inline input{width:90px;}
+button.primary{
+  font-family:var(--sans);font-weight:700;font-size:14px;color:#fff;background:var(--stamp);
+  border:none;border-radius:6px;padding:12px 22px;cursor:pointer;letter-spacing:.01em;
+}
+button.primary:hover{background:var(--stamp-soft);}
+button.primary:disabled{background:#b9b4a1;cursor:not-allowed;}
+button.ghost{
+  font-family:var(--sans);font-weight:600;font-size:13px;color:var(--ink);background:transparent;
+  border:1px solid var(--ink);border-radius:6px;padding:11px 18px;cursor:pointer;
+}
+button.ghost:hover{background:var(--ink);color:#fff;}
+button.small{font-size:12px;padding:6px 12px;}
+
+.progress-wrap{flex:1;min-width:220px;}
+.progress-bar{height:6px;background:var(--paper-dark);border-radius:4px;overflow:hidden;}
+.progress-bar > div{height:100%;background:var(--approve);width:0%;transition:width .2s;}
+.progress-label{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:5px;}
+
+.msg{font-size:13px;padding:10px 14px;border-radius:6px;margin-top:14px;}
+.msg.error{background:#f4dede;color:var(--stamp);border:1px solid var(--stamp);}
+.msg.info{background:#e9eee9;color:var(--approve);border:1px solid var(--approve);}
+
+/* ---- results ---- */
+#results-section{margin-top:32px;}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  text-align:left;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted);border-bottom:2px solid var(--ink);padding:8px 10px;
+}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+tbody tr:hover{background:var(--paper);}
+.siren{font-family:var(--mono);color:var(--stamp);font-weight:600;}
+.badge{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:20px;background:var(--paper-dark);color:var(--ink-soft);}
+.small-label{font-size:11px;color:var(--muted);margin-top:3px;max-width:220px;line-height:1.3;}
+details.fiche summary{cursor:pointer;color:var(--muted);font-size:12px;list-style:none;}
+details.fiche summary::-webkit-details-marker{display:none;}
+details.fiche summary::before{content:"▸ ";}
+details.fiche[open] summary::before{content:"▾ ";}
+details.fiche pre{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:11px;max-height:260px;overflow:auto;font-family:var(--mono);}
+
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:18px;font-family:var(--mono);font-size:12.5px;}
+.pager button{border:1px solid var(--line);background:#fffef9;border-radius:5px;padding:5px 11px;cursor:pointer;color:var(--ink);}
+.pager button:disabled{opacity:.35;cursor:default;}
+
+/* ---- export tab ---- */
+.export-group{margin-bottom:20px;}
+.export-group h4{font-family:var(--sans);font-size:12.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px;}
+.check-grid{display:flex;flex-wrap:wrap;gap:8px 16px;}
+label.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);cursor:pointer;}
+label.chk input{accent-color:var(--stamp);}
+
+footer{margin-top:40px;text-align:center;font-size:11.5px;color:var(--muted);font-family:var(--mono);}
+footer a{color:var(--stamp);}
+
+/* ---- modal établissements ---- */
+.modal-overlay{position:fixed;inset:0;background:rgba(28,42,58,.55);display:flex;align-items:flex-start;
+  justify-content:center;padding:5vh 20px;z-index:50;overflow-y:auto;}
+.modal-box{background:var(--card);border:1px solid var(--ink);border-radius:10px;max-width:900px;width:100%;
+  padding:24px;max-height:88vh;display:flex;flex-direction:column;}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--ink);
+  padding-bottom:14px;margin-bottom:16px;}
+.etab-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+#etabBody{overflow-y:auto;}
+.etab-row{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px;background:#fffef9;
+  display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;}
+.etab-siret{font-family:var(--mono);font-weight:700;color:var(--stamp);font-size:13px;}
+.etab-addr{font-size:13px;color:var(--text);}
+.etab-meta{font-size:11.5px;color:var(--muted);grid-column:2/3;}
+.etab-state{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+.etab-state.actif{background:#e4efe6;color:var(--approve);}
+.etab-state.ferme{background:#f4dede;color:var(--stamp);}
+
+@media (max-width:640px){
+  h1{font-size:26px;}
+  .stamp{width:104px;height:104px;}
+  .stamp .n{font-size:22px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="brand-eyebrow">Base SIRENE — recherche-entreprises.api.gouv.fr</p>
+      <h1>Registre des Entreprises</h1>
+      <p>Interrogez le fichier national des entreprises françaises et exportez vos listes de prospection en CSV.</p>
+    </div>
+    <div class="stamp">
+      <span class="n" id="stampCount">—</span>
+      <span class="l">entreprises trouvées</span>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="panel">
+    <div class="tab-pane active" id="pane-general"></div>
+    <div class="tab-pane" id="pane-financier"></div>
+    <div class="tab-pane" id="pane-personnes"></div>
+    <div class="tab-pane" id="pane-qualifications"></div>
+    <div class="tab-pane" id="pane-export"></div>
+
+    <div class="actionbar">
+      <button class="primary" id="btnSearch">Lancer la recherche</button>
+      <button class="ghost" id="btnStop" style="display:none;">Arrêter</button>
+      <button class="ghost" id="btnReset">Réinitialiser les filtres</button>
+      <div class="field-inline">
+        <span>Limite de résultats</span>
+        <input type="number" id="maxResults" value="1000" min="25" step="25">
+      </div>
+      <div class="progress-wrap" id="progressWrap" style="display:none;">
+        <div class="progress-bar"><div id="progressFill"></div></div>
+        <div class="progress-label" id="progressLabel"></div>
+      </div>
+    </div>
+    <div id="messages"></div>
+  </div>
+
+  <div id="results-section" style="display:none;">
+    <div class="results-head">
+      <div class="section-title" style="margin:0;">Résultats</div>
+      <button class="ghost small" id="btnExport">⬇ Télécharger le CSV</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th>SIREN</th><th>Entreprise</th><th>Activité (NAF)</th><th>Catégorie</th><th>Commune</th><th>Effectif</th><th></th><th></th>
+      </tr></thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+    <div class="pager">
+      <button id="pgPrev">‹ précédent</button>
+      <span id="pgLabel">page 1</span>
+      <button id="pgNext">suivant ›</button>
+    </div>
+  </div>
+
+  <div id="etabOverlay" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="section-title" id="etabTitle" style="margin:0;">Établissements</div>
+          <div class="section-sub" id="etabSubtitle" style="margin:2px 0 0;"></div>
+        </div>
+        <button class="ghost small" id="etabClose">✕ Fermer</button>
+      </div>
+      <div class="etab-toolbar" id="etabToolbar" style="display:none;">
+        <div class="chips">
+          <span class="chip on" data-etab-filter="tous">Tous</span>
+          <span class="chip" data-etab-filter="ouverts">Ouverts uniquement</span>
+        </div>
+        <button class="ghost small" id="etabExportBtn">⬇ Exporter en CSV</button>
+      </div>
+      <div id="etabBody"></div>
+    </div>
+  </div>
+
+  <footer>Données publiques — Direction interministérielle du numérique (DINUM) · fichier généré localement dans votre navigateur, aucune donnée n'est envoyée à un serveur tiers.</footer>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURATION DES CHAMPS
+   ========================================================= */
+const TRI = [['','Indifférent'],['true','Oui'],['false','Non']];
+
+const BOOL_FIELDS = [
+  ['convention_collective_renseignee','Convention collective renseignée'],
+  ['egapro_renseignee','Index Égapro renseigné'],
+  ['est_association','Association'],
+  ['est_bio','Certifié bio'],
+  ['est_collectivite_territoriale','Collectivité territoriale'],
+  ['est_entrepreneur_individuel','Entrepreneur individuel'],
+  ['est_entrepreneur_spectacle','Entrepreneur du spectacle'],
+  ['est_ess','Économie sociale et solidaire'],
+  ['est_finess','Établissement sanitaire (FINESS)'],
+  ['est_organisme_formation','Organisme de formation'],
+  ['est_qualiopi','Certifié Qualiopi'],
+  ['est_rge','Reconnu Garant de l’Environnement (RGE)'],
+  ['est_siae','Insertion par l’activité économique (SIAE)'],
+  ['est_service_public','Service public'],
+  ['est_societe_mission','Société à mission'],
+  ['est_uai','Établissement d’enseignement (UAI)'],
+  ['minimal','Réponse allégée (minimal)'],
+];
+
+const TRANCHE_INFO = [
+  ['NN','non employeuse','Pas de salarié au cours de l’année de référence et pas d’effectif au 31/12'],
+  ['00','0 salarié','N’ayant pas d’effectif au 31/12 mais ayant employé des salariés au cours de l’année'],
+  ['01','1 à 2 salariés',''],
+  ['02','3 à 5 salariés',''],
+  ['03','6 à 9 salariés',''],
+  ['11','10 à 19 salariés',''],
+  ['12','20 à 49 salariés',''],
+  ['21','50 à 99 salariés',''],
+  ['22','100 à 199 salariés',''],
+  ['31','200 à 249 salariés',''],
+  ['32','250 à 499 salariés',''],
+  ['41','500 à 999 salariés',''],
+  ['42','1 000 à 1 999 salariés',''],
+  ['51','2 000 à 4 999 salariés',''],
+  ['52','5 000 à 9 999 salariés',''],
+  ['53','10 000 salariés et plus',''],
+];
+const SECTION_INFO = [
+  ['A','Agriculture, sylviculture et pêche'],
+  ['B','Industries extractives'],
+  ['C','Industrie manufacturière'],
+  ['D','Électricité, gaz, vapeur, air conditionné'],
+  ['E','Eau, assainissement, déchets, dépollution'],
+  ['F','Construction'],
+  ['G','Commerce ; réparation d’automobiles et de motocycles'],
+  ['H','Transports et entreposage'],
+  ['I','Hébergement et restauration'],
+  ['J','Information et communication'],
+  ['K','Activités financières et d’assurance'],
+  ['L','Activités immobilières'],
+  ['M','Activités spécialisées, scientifiques et techniques'],
+  ['N','Activités de services administratifs et de soutien'],
+  ['O','Administration publique'],
+  ['P','Enseignement'],
+  ['Q','Santé humaine et action sociale'],
+  ['R','Arts, spectacles et activités récréatives'],
+  ['S','Autres activités de services'],
+  ['T','Activités des ménages en tant qu’employeurs'],
+  ['U','Activités extra-territoriales'],
+];
+const REGION_INFO = [
+  ['01','Guadeloupe'], ['02','Martinique'], ['03','Guyane'], ['04','La Réunion'], ['06','Mayotte'],
+  ['11','Île-de-France'], ['24','Centre-Val de Loire'], ['27','Bourgogne-Franche-Comté'],
+  ['28','Normandie'], ['32','Nord-Pas-de-Calais-Picardie'], ['44','Alsace-Champagne-Ardenne-Lorraine'],
+  ['52','Pays de la Loire'], ['53','Bretagne'], ['75','Aquitaine-Limousin-Poitou-Charentes'],
+  ['76','Languedoc-Roussillon-Midi-Pyrénées'], ['84','Auvergne-Rhône-Alpes'],
+  ['93',"Provence-Alpes-Côte d'Azur"], ['94','Corse'],
+];
+const CATEGORIE_INFO = [['PME','PME'],['ETI','ETI'],['GE','GE']];
+const NAF_CODES = [["01.11Y", "Culture de céréales, à l'exception du riz, de légumineuses et de graines oléagineuses", "A"], ["01.12Y", "Culture du riz", "A"], ["01.13Y", "Culture de légumes, de melons, de racines et de tubercules", "A"], ["01.14Y", "Culture de la canne à sucre", "A"], ["01.15Y", "Culture du tabac", "A"], ["01.16Y", "Culture de plantes à fibres", "A"], ["01.19Y", "Autres cultures non permanentes", "A"], ["01.21Y", "Culture de la vigne", "A"], ["01.22Y", "Culture de fruits tropicaux et subtropicaux", "A"], ["01.23Y", "Culture d'agrumes", "A"], ["01.24Y", "Culture de fruits à pépins et à noyau", "A"], ["01.25Y", "Culture d'autres fruits d'arbres ou d'arbustes et de fruits à coque", "A"], ["01.26Y", "Culture de fruits oléagineux", "A"], ["01.27Y", "Culture de plantes à boissons", "A"], ["01.28Y", "Culture de plantes à épices, aromatiques, médicinales et pharmaceutiques", "A"], ["01.29Y", "Autres cultures permanentes", "A"], ["01.30Y", "Reproduction de plantes", "A"], ["01.41Y", "Élevage de vaches laitières", "A"], ["01.42Y", "Élevage d'autres bovins et de buffles", "A"], ["01.43Y", "Élevage de chevaux et d'autres équidés", "A"], ["01.44Y", "Élevage de chameaux et d'autres camélidés", "A"], ["01.45Y", "Élevage d'ovins et de caprins", "A"], ["01.46Y", "Élevage de porcins", "A"], ["01.47Y", "Élevage de volailles", "A"], ["01.48G", "Apiculture", "A"], ["01.48H", "Élevage d'autres animaux destinés à la consommation", "A"], ["01.48J", "Élevage d'animaux de compagnie et d'autres animaux n.c.a.", "A"], ["01.50Y", "Culture et élevage associés", "A"], ["01.61Y", "Activités de soutien aux cultures", "A"], ["01.62Y", "Activités de soutien à la production animale", "A"], ["01.63Y", "Traitement primaire des récoltes et traitement des semences", "A"], ["01.70Y", "Chasse, piégeage et activités de service connexes", "A"], ["02.10Y", "Sylviculture et autres activités forestières", "A"], ["02.20Y", "Exploitation forestière", "A"], ["02.30Y", "Récolte de produits forestiers non ligneux poussant à l'état sauvage", "A"], ["02.40Y", "Activités de soutien à l'exploitation forestière", "A"], ["03.11Y", "Pêche en mer", "A"], ["03.12Y", "Pêche en eau douce", "A"], ["03.21Y", "Aquaculture en mer", "A"], ["03.22Y", "Aquaculture en eau douce", "A"], ["03.30Y", "Activités de soutien à la pêche et l'aquaculture", "A"], ["05.10Y", "Extraction de houille", "B"], ["05.20Y", "Extraction de lignite", "B"], ["06.10Y", "Extraction de pétrole brut", "B"], ["06.20Y", "Extraction de gaz naturel", "B"], ["07.10Y", "Extraction de minerais de fer", "B"], ["07.21Y", "Extraction de minerais d'uranium et de thorium", "B"], ["07.29Y", "Extraction d'autres minerais de métaux non ferreux", "B"], ["08.11Y", "Extraction de pierres ornementales, de calcaire industriel, de gypse, d'ardoise et d'autres pierres", "B"], ["08.12Y", "Exploitation de gravières et sablières, extraction d'argiles et de kaolin", "B"], ["08.91Y", "Extraction de minéraux chimiques et d'engrais minéraux", "B"], ["08.92Y", "Extraction de tourbe", "B"], ["08.93Y", "Production de sel", "B"], ["08.99Y", "Autres activités extractives n.c.a.", "B"], ["09.10Y", "Activités de soutien à l'extraction d'hydrocarbures", "B"], ["09.90Y", "Activités de soutien aux autres industries extractives", "B"], ["10.11Y", "Transformation et conservation de la viande, à l'exception de la viande de volaille", "C"], ["10.12Y", "Transformation et conservation de la viande de volaille", "C"], ["10.13G", "Préparation industrielle de produits à base de viande", "C"], ["10.13H", "Préparation de produits à base de viande associée à leur vente au détail", "C"], ["10.20Y", "Transformation et conservation de poisson, de crustacés et de mollusques", "C"], ["10.31Y", "Transformation et conservation de pommes de terre", "C"], ["10.32Y", "Préparation de jus de fruits et légumes", "C"], ["10.39G", "Autre transformation et conservation de légumes", "C"], ["10.39H", "Autre transformation et conservation de fruits", "C"], ["10.41Y", "Fabrication d'huiles et graisses", "C"], ["10.42Y", "Fabrication de margarine et graisses comestibles similaires", "C"], ["10.51G", "Fabrication de lait liquide, crèmes de lait et laits fermentés", "C"], ["10.51H", "Fabrication de fromage", "C"], ["10.51J", "Fabrication de beurre et d'autres produits laitiers", "C"], ["10.52Y", "Fabrication de crèmes glacées et autres glaces alimentaires", "C"], ["10.61G", "Meunerie", "C"], ["10.61H", "Autres activités du travail des grains", "C"], ["10.62Y", "Fabrication de produits amylacés", "C"], ["10.71G", "Fabrication industrielle de pain et de pâtisserie fraîche", "C"], ["10.71H", "Fabrication de pain et d'autres produits de boulangerie-pâtisserie associée à leur vente au détail", "C"], ["10.71J", "Fabrication de pâtisserie fraîche associée à sa vente au détail", "C"], ["10.72Y", "Fabrication de biscuits, biscottes et pâtisseries de conservation", "C"], ["10.73Y", "Fabrication de pâtes alimentaires", "C"], ["10.81Y", "Fabrication de sucre", "C"], ["10.82Y", "Fabrication de cacao, de chocolat et de produits de confiserie", "C"], ["10.83Y", "Transformation du thé et du café", "C"], ["10.84Y", "Fabrication de condiments et assaisonnements", "C"], ["10.85Y", "Fabrication de plats préparés", "C"], ["10.86Y", "Fabrication d'aliments homogénéisés et diététiques", "C"], ["10.89Y", "Fabrication d'autres produits alimentaires n.c.a.", "C"], ["10.91Y", "Fabrication d'aliments pour animaux de ferme", "C"], ["10.92Y", "Fabrication d'aliments pour animaux de compagnie", "C"], ["11.01Y", "Production de boissons alcoolisées distillées", "C"], ["11.02G", "Fabrication de vins effervescents", "C"], ["11.02H", "Fabrication de vins non effervescents", "C"], ["11.03Y", "Fabrication de cidre et autres boissons fermentées à base de fruits", "C"], ["11.04Y", "Production d'autres boissons fermentées non distillées", "C"], ["11.05Y", "Fabrication de bière", "C"], ["11.06Y", "Fabrication de malt", "C"], ["11.07G", "Industrie des eaux de table", "C"], ["11.07H", "Production d'autres boissons non alcoolisées", "C"], ["12.00Y", "Fabrication de produits à base de tabac", "C"], ["13.10Y", "Préparation de fibres textiles et filature", "C"], ["13.20Y", "Tissage", "C"], ["13.30Y", "Ennoblissement textile", "C"], ["13.91Y", "Fabrication d'étoffes à mailles", "C"], ["13.92Y", "Fabrication de textiles ménagers et d'articles d'ameublement confectionnés", "C"], ["13.93Y", "Fabrication de tapis et moquettes", "C"], ["13.94Y", "Fabrication de ficelles, cordes et filets", "C"], ["13.95Y", "Fabrication de textiles non-tissés et articles non-tissés", "C"], ["13.96Y", "Fabrication d'autres textiles techniques et industriels", "C"], ["13.99Y", "Fabrication d'autres textiles n.c.a.", "C"], ["14.10Y", "Fabrication d'articles à mailles", "C"], ["14.21Y", "Fabrication de vêtements de dessus", "C"], ["14.22Y", "Fabrication de vêtements de dessous", "C"], ["14.23Y", "Fabrication de vêtements de travail", "C"], ["14.24Y", "Fabrication de vêtements en cuir et en fourrure", "C"], ["14.29Y", "Fabrication d'autres articles d'habillement et accessoires n.c.a.", "C"], ["15.11Y", "Tannage, apprêt et teinture des cuirs et des fourrures", "C"], ["15.12Y", "Fabrication de bagages, de maroquinerie, sellerie et bourrellerie, en toutes matières", "C"], ["15.20Y", "Fabrication de chaussures", "C"], ["16.11Y", "Sciage et rabotage du bois", "C"], ["16.12Y", "Façonnage et finition du bois", "C"], ["16.21Y", "Fabrication de placage et de panneaux de bois", "C"], ["16.22Y", "Fabrication de parquets assemblés", "C"], ["16.23Y", "Fabrication de charpentes et d'autres menuiseries", "C"], ["16.24Y", "Fabrication d'emballages en bois", "C"], ["16.25Y", "Fabrication de portes et fenêtres en bois", "C"], ["16.26Y", "Fabrication de combustibles solides à partir de biomasse végétale", "C"], ["16.27Y", "Finition de produits en bois", "C"], ["16.28Y", "Fabrication d'objets divers en bois, d'objets en liège, vannerie et sparterie", "C"], ["17.11Y", "Fabrication de pâte à papier", "C"], ["17.12Y", "Fabrication de papier et de carton", "C"], ["17.21Y", "Fabrication de papier et carton ondulés et d'emballages en papier ou en carton", "C"], ["17.22Y", "Fabrication d'articles en papier à usage sanitaire ou domestique", "C"], ["17.23Y", "Fabrication d'articles de papeterie", "C"], ["17.24Y", "Fabrication de papiers peints", "C"], ["17.25Y", "Fabrication d'autres articles en papier ou en carton", "C"], ["18.11Y", "Imprimerie de journaux", "C"], ["18.12Y", "Autres activités d'imprimerie", "C"], ["18.13Y", "Activités de pré-presse", "C"], ["18.14Y", "Reliure et activités connexes", "C"], ["18.20Y", "Reproduction d'enregistrements", "C"], ["19.10Y", "Cokéfaction", "C"], ["19.20Y", "Raffinage du pétrole et fabrication de produits à base de combustibles fossiles", "C"], ["20.11Y", "Fabrication de gaz industriels", "C"], ["20.12Y", "Fabrication de colorants et de pigments", "C"], ["20.13Y", "Fabrication d'autres produits chimiques inorganiques de base", "C"], ["20.14Y", "Fabrication d'autres produits chimiques organiques de base", "C"], ["20.15Y", "Fabrication de produits azotés et d'engrais", "C"], ["20.16Y", "Fabrication de matières plastiques de base", "C"], ["20.17Y", "Fabrication de caoutchouc synthétique", "C"], ["20.20Y", "Fabrication de pesticides, de désinfectants et d'autres produits agrochimiques", "C"], ["20.30Y", "Fabrication de peintures, vernis, encres et mastics", "C"], ["20.41Y", "Fabrication de savons, détergents et produits d'entretien", "C"], ["20.42Y", "Fabrication de parfums et de produits pour la toilette", "C"], ["20.51Y", "Fabrication de biocarburants liquides", "C"], ["20.59Y", "Fabrication d'autres produits chimiques n.c.a.", "C"], ["20.60Y", "Fabrication de fibres artificielles ou synthétiques", "C"], ["21.10Y", "Fabrication de produits pharmaceutiques de base", "C"], ["21.20Y", "Fabrication de préparations pharmaceutiques", "C"], ["22.11Y", "Fabrication et rechapage de pneus en caoutchouc et fabrication de chambres à air", "C"], ["22.12Y", "Fabrication d'autres articles en caoutchouc", "C"], ["22.21Y", "Fabrication de plaques, feuilles, tubes et profilés en matières plastiques", "C"], ["22.22Y", "Fabrication d'emballages en matières plastiques", "C"], ["22.23Y", "Fabrication de portes et fenêtres en matières plastiques", "C"], ["22.24Y", "Fabrication d'éléments en matières plastiques pour la construction", "C"], ["22.25Y", "Façonnage et finition de produits en matières plastiques", "C"], ["22.26Y", "Fabrication d'autres articles en matières plastiques", "C"], ["23.11Y", "Fabrication de verre plat", "C"], ["23.12Y", "Façonnage et transformation du verre plat", "C"], ["23.13Y", "Fabrication de verre creux", "C"], ["23.14Y", "Fabrication de fibres de verre", "C"], ["23.15Y", "Fabrication et façonnage d'autres articles en verre, y compris verre technique", "C"], ["23.20Y", "Fabrication de produits réfractaires", "C"], ["23.31Y", "Fabrication de carreaux en céramique", "C"], ["23.32Y", "Fabrication de briques, tuiles et produits de construction, en terre cuite", "C"], ["23.41Y", "Fabrication d'articles céramiques à usage domestique ou ornemental", "C"], ["23.42Y", "Fabrication d'appareils sanitaires en céramique", "C"], ["23.43Y", "Fabrication d'isolateurs et pièces isolantes en céramique", "C"], ["23.44Y", "Fabrication d'autres produits céramiques à usage technique", "C"], ["23.45Y", "Fabrication d'autres produits céramiques", "C"], ["23.51Y", "Fabrication de ciment", "C"], ["23.52Y", "Fabrication de chaux et plâtre", "C"], ["23.61Y", "Fabrication d'éléments en béton pour la construction", "C"], ["23.62Y", "Fabrication d'éléments en plâtre pour la construction", "C"], ["23.63Y", "Fabrication de béton prêt à l'emploi", "C"], ["23.64Y", "Fabrication de mortiers et de bétons secs", "C"], ["23.65Y", "Fabrication d'ouvrages en fibre-ciment", "C"], ["23.66Y", "Fabrication d'autres ouvrages en béton, en ciment ou en plâtre", "C"], ["23.70Y", "Taille, façonnage et finissage de pierres", "C"], ["23.91Y", "Fabrication de produits abrasifs", "C"], ["23.99Y", "Fabrication d'autres produits minéraux non métalliques n.c.a.", "C"], ["24.10Y", "Sidérurgie", "C"], ["24.20Y", "Fabrication de tubes, tuyaux, profilés creux et accessoires correspondants en acier", "C"], ["24.31Y", "Étirage à froid de barres", "C"], ["24.32Y", "Laminage à froid de feuillards", "C"], ["24.33Y", "Profilage à froid par formage ou pliage", "C"], ["24.34Y", "Tréfilage à froid", "C"], ["24.41Y", "Production de métaux précieux", "C"], ["24.42Y", "Métallurgie de l'aluminium", "C"], ["24.43Y", "Métallurgie du plomb, du zinc ou de l'étain", "C"], ["24.44Y", "Métallurgie du cuivre", "C"], ["24.45Y", "Métallurgie des autres métaux non ferreux", "C"], ["24.46Y", "Élaboration et transformation de matières nucléaires", "C"], ["24.51Y", "Fonderie de fonte", "C"], ["24.52Y", "Fonderie d'acier", "C"], ["24.53Y", "Fonderie de métaux légers", "C"], ["24.54Y", "Fonderie d'autres métaux non ferreux", "C"], ["25.11Y", "Fabrication de structures métalliques et de parties de structures", "C"], ["25.12Y", "Fabrication de portes et fenêtres en métal", "C"], ["25.21Y", "Fabrication de radiateurs et de chaudières pour le chauffage central", "C"], ["25.22Y", "Fabrication d'autres réservoirs, citernes et conteneurs métalliques", "C"], ["25.30Y", "Fabrication d'armes et de munitions", "C"], ["25.40Y", "Forgeage et façonnage de métal ; métallurgie des poudres", "C"], ["25.51Y", "Revêtement des métaux", "C"], ["25.52Y", "Traitement thermique des métaux", "C"], ["25.53Y", "Usinage des métaux", "C"], ["25.61Y", "Fabrication de coutellerie", "C"], ["25.62Y", "Fabrication de serrures et de ferrures", "C"], ["25.63Y", "Fabrication d'outillage", "C"], ["25.91Y", "Fabrication de fûts et emballages métalliques similaires", "C"], ["25.92Y", "Fabrication d'emballages métalliques légers", "C"], ["25.93Y", "Fabrication d'articles en fils métalliques, de chaînes et de ressorts", "C"], ["25.94Y", "Fabrication de vis et de boulons", "C"], ["25.99Y", "Fabrication d'autres produits métalliques n.c.a.", "C"], ["26.11Y", "Fabrication de composants électroniques", "C"], ["26.12Y", "Fabrication de cartes électroniques assemblées", "C"], ["26.20Y", "Fabrication d'ordinateurs et d'équipements périphériques", "C"], ["26.30Y", "Fabrication d'équipements de communication", "C"], ["26.40Y", "Fabrication de produits électroniques grand public", "C"], ["26.51Y", "Fabrication d'instruments et d'appareils de mesure, d'essai et de navigation", "C"], ["26.52Y", "Horlogerie", "C"], ["26.60Y", "Fabrication d'équipements d'irradiation médicale, d'équipements électromédicaux et électrothérapeutiques", "C"], ["26.70Y", "Fabrication de matériels optique et photographique et de supports magnétiques et optiques", "C"], ["27.11Y", "Fabrication de moteurs, génératrices et transformateurs électriques", "C"], ["27.12Y", "Fabrication de matériel de distribution et de commande électrique", "C"], ["27.20Y", "Fabrication de piles et d'accumulateurs électriques", "C"], ["27.31Y", "Fabrication de câbles de fibres optiques", "C"], ["27.32Y", "Fabrication d'autres fils et câbles électroniques ou électriques", "C"], ["27.33Y", "Fabrication de matériel d'installation électrique", "C"], ["27.40Y", "Fabrication d'appareils d'éclairage", "C"], ["27.51Y", "Fabrication d'appareils électroménagers", "C"], ["27.52Y", "Fabrication d'appareils ménagers non électriques", "C"], ["27.90Y", "Fabrication d'autres matériels électriques", "C"], ["28.11Y", "Fabrication de moteurs et turbines, à l'exception des moteurs d'avions et de véhicules", "C"], ["28.12Y", "Fabrication d'équipements de transmission de puissance hydrauliques et pneumatiques", "C"], ["28.13G", "Fabrication d'autres pompes", "C"], ["28.13H", "Fabrication d'autres compresseurs", "C"], ["28.14Y", "Fabrication d'autres articles de robinetterie", "C"], ["28.15Y", "Fabrication de roulements et de transmissions mécaniques", "C"], ["28.21Y", "Fabrication de fours et brûleurs et d'équipements fixes de chauffage domestique", "C"], ["28.22Y", "Fabrication de matériel de levage et de manutention", "C"], ["28.23Y", "Fabrication de machines et d'équipements de bureau (à l'exception des ordinateurs et équipements périphériques)", "C"], ["28.24Y", "Fabrication d'outillage portatif à moteur incorporé", "C"], ["28.25Y", "Fabrication d'équipements aérauliques et frigorifiques industriels", "C"], ["28.29Y", "Fabrication de machines diverses d'usage général", "C"], ["28.30Y", "Fabrication de machines agricoles et forestières", "C"], ["28.41Y", "Fabrication de machines-outils pour le formage et le travail des métaux", "C"], ["28.42Y", "Fabrication d'autres machines-outils", "C"], ["28.91Y", "Fabrication de machines pour la métallurgie", "C"], ["28.92Y", "Fabrication de machines pour l'extraction ou la construction", "C"], ["28.93Y", "Fabrication de machines pour l'industrie agro-alimentaire", "C"], ["28.94Y", "Fabrication de machines pour les industries textiles et du cuir", "C"], ["28.95Y", "Fabrication de machines pour les industries du papier et du carton", "C"], ["28.96Y", "Fabrication de machines pour le travail du caoutchouc ou des plastiques", "C"], ["28.97Y", "Fabrication de machines de fabrication additive", "C"], ["28.99Y", "Fabrication d'autres machines d'usage spécifique n.c.a.", "C"], ["29.10Y", "Construction de véhicules automobiles", "C"], ["29.20Y", "Fabrication de carrosseries de véhicules automobiles ; fabrication de remorques et de semi-remorques", "C"], ["29.31Y", "Fabrication d'équipements électriques et électroniques automobiles", "C"], ["29.32Y", "Fabrication d'autres équipements automobiles", "C"], ["30.11Y", "Construction de navires et de structures flottantes civiles", "C"], ["30.12Y", "Construction de bateaux de plaisance", "C"], ["30.13Y", "Construction de bateaux et navires militaires", "C"], ["30.20Y", "Construction de locomotives et d'autre matériel ferroviaire roulant", "C"], ["30.31Y", "Construction aéronautique et spatiale civile", "C"], ["30.32Y", "Construction aéronautique et spatiale militaire", "C"], ["30.40Y", "Construction de véhicules militaires de combat", "C"], ["30.91Y", "Fabrication de motocycles", "C"], ["30.92Y", "Fabrication de bicyclettes et de véhicules pour invalides", "C"], ["30.99Y", "Fabrication d'autres équipements de transport n.c.a.", "C"], ["31.00G", "Fabrication de meubles à destination de professionnels", "C"], ["31.00H", "Fabrication de meubles de cuisine et salle de bain", "C"], ["31.00J", "Fabrication d'autres meubles domestiques, de sommiers et de matelas", "C"], ["32.11Y", "Frappe de monnaie", "C"], ["32.12Y", "Fabrication d'articles de joaillerie et bijouterie", "C"], ["32.13Y", "Fabrication d'articles de bijouterie fantaisie et articles similaires", "C"], ["32.20Y", "Fabrication d'instruments de musique", "C"], ["32.30Y", "Fabrication d'articles de sport", "C"], ["32.40Y", "Fabrication de jeux et jouets", "C"], ["32.50Y", "Fabrication d'instruments et de fournitures à usage médical et dentaire", "C"], ["32.91Y", "Fabrication d'articles de brosserie", "C"], ["32.99Y", "Autres activités manufacturières n.c.a.", "C"], ["33.11Y", "Réparation et entretien d'ouvrages en métaux", "C"], ["33.12Y", "Réparation et entretien de machines", "C"], ["33.13Y", "Réparation et entretien de matériels électroniques et optiques", "C"], ["33.14Y", "Réparation et entretien d'équipements électriques", "C"], ["33.15Y", "Réparation et entretien de bateaux et navires civils", "C"], ["33.16Y", "Réparation et entretien d'aéronefs et d'engins spatiaux civils", "C"], ["33.17Y", "Réparation et entretien d'autres équipements de transport civils", "C"], ["33.18G", "Réparation et entretien d'aéronefs et d'engins spatiaux militaires", "C"], ["33.18H", "Réparation et entretien de véhicules de combat, de navires et de bateaux militaires", "C"], ["33.19Y", "Réparation et entretien d'autres équipements", "C"], ["33.20Y", "Installation de machines et d'équipements industriels", "C"], ["35.11Y", "Production d'électricité à partir de sources non renouvelables", "D"], ["35.12Y", "Production d'électricité à partir de sources renouvelables", "D"], ["35.13Y", "Transport d'électricité", "D"], ["35.14Y", "Distribution d'électricité", "D"], ["35.15G", "Exploitation d'installations de recharge pour véhicules électriques", "D"], ["35.15H", "Autre commerce d'électricité", "D"], ["35.16Y", "Stockage de l'électricité", "D"], ["35.21Y", "Production de gaz", "D"], ["35.22Y", "Distribution de combustibles gazeux par conduites", "D"], ["35.23Y", "Commerce de combustibles gazeux par conduites", "D"], ["35.24Y", "Stockage de gaz dans le cadre de services d'approvisionnement en réseau", "D"], ["35.30Y", "Production et distribution de vapeur et d'air conditionné", "D"], ["35.40Y", "Activités des courtiers et agents pour l'électricité et le gaz naturel", "D"], ["36.00Y", "Captage, traitement et distribution d'eau", "E"], ["37.00Y", "Collecte et traitement des eaux usées", "E"], ["38.11Y", "Collecte des déchets non dangereux", "E"], ["38.12Y", "Collecte des déchets dangereux", "E"], ["38.21Y", "Récupération de matériaux", "E"], ["38.22Y", "Valorisation énergétique", "E"], ["38.23Y", "Autre valorisation des déchets", "E"], ["38.31Y", "Incinération sans récupération d'énergie", "E"], ["38.32Y", "Mise en décharge ou stockage permanent", "E"], ["38.33Y", "Autre élimination des déchets", "E"], ["39.00Y", "Activités de dépollution et autres activités de service de gestion des déchets", "E"], ["41.00G", "Construction de maisons individuelles", "F"], ["41.00H", "Construction d'autres bâtiments", "F"], ["42.11Y", "Construction de routes et autoroutes", "F"], ["42.12Y", "Construction de voies ferrées de surface et souterraines", "F"], ["42.13G", "Construction de ponts et de viaducs", "F"], ["42.13H", "Construction de tunnels", "F"], ["42.21Y", "Construction de réseaux pour fluides", "F"], ["42.22Y", "Construction de réseaux électriques et de télécommunications", "F"], ["42.91Y", "Construction d'ouvrages maritimes et fluviaux", "F"], ["42.99Y", "Construction d'autres ouvrages de génie civil n.c.a.", "F"], ["43.11Y", "Démolition", "F"], ["43.12G", "Travaux de terrassement courants et travaux préparatoires", "F"], ["43.12H", "Travaux de terrassement spécialisés ou de grande masse", "F"], ["43.13Y", "Forages et sondages", "F"], ["43.21G", "Travaux d'installation électrique dans tous locaux", "F"], ["43.21H", "Travaux d'installation électrique sur la voie", "F"], ["43.22G", "Travaux d'installation d'eau et de gaz en tous locaux", "F"], ["43.22H", "Travaux d'installation d'équipements thermiques et de climatisation", "F"], ["43.23Y", "Mise en place de l'isolation", "F"], ["43.24Y", "Autres travaux d'installation", "F"], ["43.31Y", "Travaux de plâtrerie", "F"], ["43.32G", "Travaux de menuiserie bois et PVC", "F"], ["43.32H", "Travaux de menuiserie métallique", "F"], ["43.33Y", "Travaux de revêtement des sols et des murs", "F"], ["43.34G", "Travaux de peinture", "F"], ["43.34H", "Travaux de vitrerie", "F"], ["43.35Y", "Autres travaux de finition", "F"], ["43.41G", "Travaux de charpente", "F"], ["43.41H", "Travaux de couverture par éléments", "F"], ["43.41J", "Travaux d'étanchéification pour la toiture", "F"], ["43.42G", "Travaux de montage d'éléments de construction préfabriqués pour bâtiments, en acier", "F"], ["43.42H", "Travaux de montage d'éléments de construction préfabriqués pour bâtiments, en bois", "F"], ["43.42J", "Autres travaux de construction spécialisés dans la construction de bâtiments n.c.a.", "F"], ["43.50Y", "Travaux de construction spécialisés en génie civil", "F"], ["43.60Y", "Activités de service d'intermédiation pour des travaux de construction spécialisés", "F"], ["43.91Y", "Travaux de maçonnerie et de pose de briques", "F"], ["43.99G", "Location avec opérateur d'équipement de construction", "F"], ["43.99H", "Tous les autres travaux de construction spécialisés n.c.a.", "F"], ["46.11Y", "Activités d'intermédiaire du commerce de gros en matières premières agricoles, animaux vivants, matières premières textiles et produits semi-finis", "G"], ["46.12Y", "Activités d'intermédiaire du commerce de gros en combustibles, minerais, métaux et produits chimiques", "G"], ["46.13Y", "Activités d'intermédiaire du commerce de gros en bois et matériaux de construction", "G"], ["46.14Y", "Activités d'intermédiaire du commerce de gros en machines, équipements industriels, navires et avions", "G"], ["46.15Y", "Activités d'intermédiaire du commerce de gros en meubles, biens domestiques et quincaillerie", "G"], ["46.16Y", "Activités d'intermédiaire du commerce de gros en textiles, habillement, fourrures, chaussures et articles en cuir", "G"], ["46.17G", "Activités d'intermédiation des centrales d'achat alimentaires", "G"], ["46.17H", "Autres activités d'intermédiaire du commerce de gros en denrées, boissons et tabac", "G"], ["46.18Y", "Activités d'intermédiaire spécialisé dans le commerce de gros d'autres produits spécifiques", "G"], ["46.19G", "Activités d'intermédiation des centrales d'achat non spécialisées", "G"], ["46.19H", "Autres activités d'intermédiaire non spécialisé du commerce de gros", "G"], ["46.21Y", "Commerce de gros de céréales, de tabac non manufacturé, de semences et d'aliments pour animaux", "G"], ["46.22Y", "Commerce de gros de fleurs et de plantes", "G"], ["46.23Y", "Commerce de gros d'animaux vivants", "G"], ["46.24Y", "Commerce de gros de cuirs et de peaux", "G"], ["46.31Y", "Commerce de gros de fruits et légumes", "G"], ["46.32G", "Commerce de gros de viandes et de produits à base de viande", "G"], ["46.32H", "Commerce de gros de poissons, crustacés et mollusques et de produits à base de poisson", "G"], ["46.33Y", "Commerce de gros de produits laitiers, œufs, huiles et matières grasses comestibles", "G"], ["46.34Y", "Commerce de gros de boissons", "G"], ["46.35Y", "Commerce de gros de produits à base de tabac", "G"], ["46.36Y", "Commerce de gros de sucre, chocolat et confiserie", "G"], ["46.37Y", "Commerce de gros de café, thé, cacao et épices", "G"], ["46.38Y", "Commerce de gros d'autres denrées alimentaires", "G"], ["46.39Y", "Commerce de gros non spécialisé de denrées, boissons et tabac", "G"], ["46.41Y", "Commerce de gros de textiles", "G"], ["46.42Y", "Commerce de gros d'habillement et de chaussures", "G"], ["46.43G", "Commerce de gros d'appareils de génie climatique", "G"], ["46.43H", "Commerce de gros d'autres appareils électroménagers", "G"], ["46.44Y", "Commerce de gros de vaisselle, verrerie et produits d'entretien", "G"], ["46.45Y", "Commerce de gros de parfumerie et de produits de beauté", "G"], ["46.46Y", "Commerce de gros de produits pharmaceutiques et médicaux", "G"], ["46.47Y", "Commerce de gros de meubles à usage domestique, de bureau et de magasin, de tapis et d'appareils d'éclairage", "G"], ["46.48Y", "Commerce de gros d'articles d'horlogerie et de bijouterie", "G"], ["46.49Y", "Commerce de gros d'autres biens domestiques", "G"], ["46.50Y", "Commerce de gros d'équipements de l'information et de la communication", "G"], ["46.61Y", "Commerce de gros de matériel agricole", "G"], ["46.62Y", "Commerce de gros de machines-outils", "G"], ["46.63Y", "Commerce de gros de machines pour l'extraction, la construction et le génie civil", "G"], ["46.64G", "Commerce de gros d'autre matériel électrique", "G"], ["46.64H", "Commerce de gros de matériels de manutention et de levage", "G"], ["46.64J", "Commerce de gros d'autres machines et équipements pour l'industrie et le transport", "G"], ["46.64K", "Commerce de gros d'autres machines et équipements pour le commerce et les services", "G"], ["46.71G", "Commerce de gros de véhicules automobiles légers (moins de 3,5 tonnes)", "G"], ["46.71H", "Commerce de gros d'autres véhicules automobiles", "G"], ["46.72Y", "Commerce de gros de pièces et accessoires de véhicules automobiles", "G"], ["46.73Y", "Commerce de gros de motocycles et de pièces et accessoires pour motocycles", "G"], ["46.81Y", "Commerce de gros de combustibles solides, liquides et gazeux et de produits annexes", "G"], ["46.82Y", "Commerce de gros de minerais et de métaux", "G"], ["46.83G", "Commerce de gros de bois et matériaux de construction", "G"], ["46.83H", "Commerce de gros d'appareils sanitaires", "G"], ["46.83J", "Commerce de gros de matériaux de décoration", "G"], ["46.84G", "Commerce de gros de quincaillerie et de matériel de bricolage", "G"], ["46.84H", "Commerce de gros de fournitures pour plomberie et chauffage", "G"], ["46.85Y", "Commerce de gros de produits chimiques", "G"], ["46.86Y", "Commerce de gros d'autres produits intermédiaires", "G"], ["46.87Y", "Commerce de gros de déchets et débris", "G"], ["46.89Y", "Autre commerce de gros spécialisé n.c.a.", "G"], ["46.90Y", "Commerce de gros non spécialisé", "G"], ["47.11G", "Commerce de détail non spécialisé à prédominance alimentaire en magasin de moins de 120 m²", "G"], ["47.11H", "Commerce de détail non spécialisé à prédominance alimentaire en magasin de 120 à 400 m² (supérette)", "G"], ["47.11J", "Commerce de détail non spécialisé à prédominance alimentaire en magasin de 400 à 2500 m² (supermarché)", "G"], ["47.11K", "Commerce de détail non spécialisé à prédominance alimentaire en magasin de plus de 2500 m² (hypermarché)", "G"], ["47.11L", "Commerce de détail non spécialisé à prédominance alimentaire hors magasin", "G"], ["47.12G", "Autre commerce de détail non spécialisé en magasin de plus de 2500 m² (grand magasin)", "G"], ["47.12H", "Autre commerce de détail non spécialisé en magasin de moins de 2500 m² ou hors magasin", "G"], ["47.21Y", "Commerce de détail de fruits et légumes", "G"], ["47.22Y", "Commerce de détail de viande et de produits à base de viande", "G"], ["47.23Y", "Commerce de détail de poisson, de crustacés et de mollusques", "G"], ["47.24Y", "Commerce de détail de pain, de pâtisserie et de confiserie", "G"], ["47.25Y", "Commerce de détail de boissons", "G"], ["47.26Y", "Commerce de détail de produits à base de tabac", "G"], ["47.27G", "Commerce de détail de produits laitiers et d'œufs", "G"], ["47.27H", "Commerce de détail spécialisé d'autres produits d'épicerie et d'autres produits alimentaires n.c.a.", "G"], ["47.30Y", "Commerce de détail de carburants", "G"], ["47.40Y", "Commerce de détail d'équipements de l'information et de la communication", "G"], ["47.51Y", "Commerce de détail de textiles", "G"], ["47.52G", "Commerce de détail de quincaillerie, de matériaux de construction et de bricolage, de peinture et de verre en magasin de moins de 400 m²", "G"], ["47.52H", "Commerce de détail de quincaillerie, de matériaux de construction et de bricolage, de peinture et de verre en magasin de plus de 400 m² ou hors magasin", "G"], ["47.53Y", "Commerce de détail de tapis, moquettes et revêtements de murs et de sols", "G"], ["47.54Y", "Commerce de détail d'appareils électroménagers", "G"], ["47.55G", "Commerce de détail de meubles", "G"], ["47.55H", "Commerce de détail d'appareils d'éclairage, de vaisselle et d'autres équipements du foyer", "G"], ["47.61Y", "Commerce de détail de livres", "G"], ["47.62Y", "Commerce de détail de journaux et autres publications périodiques et de papeterie", "G"], ["47.63Y", "Commerce de détail d'articles de sport", "G"], ["47.64Y", "Commerce de détail de jeux et jouets", "G"], ["47.69Y", "Commerce de détail de biens culturels et de loisirs n.c.a.", "G"], ["47.71Y", "Commerce de détail d'habillement", "G"], ["47.72G", "Commerce de détail de chaussures", "G"], ["47.72H", "Commerce de détail de maroquinerie et d'articles de voyage", "G"], ["47.73Y", "Commerce de détail de produits pharmaceutiques", "G"], ["47.74G", "Commerce de détail d'optique", "G"], ["47.74H", "Commerce de détail d'autres articles médicaux et orthopédiques", "G"], ["47.75Y", "Commerce de détail de parfumerie et de produits de beauté", "G"], ["47.76Y", "Commerce de détail de fleurs, plantes, engrais, animaux de compagnie et aliments pour ces animaux", "G"], ["47.77Y", "Commerce de détail d'articles d'horlogerie et de bijouterie", "G"], ["47.78G", "Commerce de détail de charbons et combustibles", "G"], ["47.78H", "Commerce de détail spécialisé d'autres biens neufs n.c.a.", "G"], ["47.79G", "Commerce de détail d'antiquités et livres anciens", "G"], ["47.79H", "Commerce de détail d'autres biens d'occasion", "G"], ["47.81Y", "Commerce de détail de véhicules automobiles", "G"], ["47.82Y", "Commerce de détail de pièces et accessoires de véhicules automobiles", "G"], ["47.83Y", "Commerce de détail de motocycles et de pièces et accessoires de motocycles", "G"], ["47.91Y", "Activités de service d'intermédiation pour le commerce de détail non spécialisé", "G"], ["47.92G", "Activités de service d'intermédiation pour le commerce de détail de véhicules automobiles", "G"], ["47.92H", "Activités de service d'intermédiation pour le commerce de détail de journaux et de produits à base de tabac", "G"], ["47.92J", "Activités de service d'intermédiation pour le commerce de détail spécialisé d'autres biens", "G"], ["49.11Y", "Transport ferroviaire lourd de voyageurs", "H"], ["49.12Y", "Autre transport ferroviaire de voyageurs", "H"], ["49.20Y", "Transport ferroviaire de fret", "H"], ["49.31G", "Transport régulier urbain et suburbain de voyageurs par route", "H"], ["49.31H", "Autre transport régulier de voyageurs par route", "H"], ["49.32Y", "Transport non régulier de voyageurs par route", "H"], ["49.33G", "Transport de personnes par taxi", "H"], ["49.33H", "Autre transport de personnes sur demande par véhicule avec chauffeur", "H"], ["49.34Y", "Transport de voyageurs par téléphériques et remontées mécaniques", "H"], ["49.39Y", "Autre transport terrestre de voyageurs n.c.a.", "H"], ["49.41G", "Transport routier de fret longue distance", "H"], ["49.41H", "Transport routier de fret régional et de proximité", "H"], ["49.41J", "Location de camions avec chauffeur", "H"], ["49.42Y", "Services de déménagement", "H"], ["49.50Y", "Transport par conduites", "H"], ["50.10Y", "Transports maritimes et côtiers de passagers", "H"], ["50.20Y", "Transports maritimes et côtiers de fret", "H"], ["50.30Y", "Transports fluviaux de passagers", "H"], ["50.40Y", "Transports fluviaux de fret", "H"], ["51.10Y", "Transports aériens de passagers", "H"], ["51.21Y", "Transports aériens de fret", "H"], ["51.22Y", "Transports spatiaux", "H"], ["52.10G", "Entreposage et stockage frigorifique", "H"], ["52.10H", "Entreposage et stockage non frigorifique", "H"], ["52.21Y", "Services auxiliaires des transports terrestres", "H"], ["52.22Y", "Services auxiliaires des transports par eau", "H"], ["52.23Y", "Services auxiliaires des transports aériens", "H"], ["52.24G", "Manutention portuaire", "H"], ["52.24H", "Manutention non portuaire", "H"], ["52.25Y", "Activités de service logistique", "H"], ["52.26Y", "Autres activités de soutien pour les transports", "H"], ["52.31Y", "Activités de service d'intermédiation pour le transport de fret", "H"], ["52.32Y", "Activités de service d'intermédiation pour le transport de passagers", "H"], ["53.10Y", "Activités de poste dans le cadre d'une obligation de service universel", "H"], ["53.20G", "Livraison de colis", "H"], ["53.20H", "Livraison à domicile de repas et autres activités de poste et de courrier n.c.a.", "H"], ["53.30Y", "Activités de service d'intermédiation pour des activités de poste et de courrier", "H"], ["55.10Y", "Hôtels et hébergement similaire", "I"], ["55.20Y", "Hébergement touristique et autre hébergement de courte durée", "I"], ["55.30Y", "Terrains de camping et parcs pour caravanes ou véhicules de loisirs", "I"], ["55.40Y", "Activités de service d'intermédiation pour l'hébergement", "I"], ["55.90Y", "Autres hébergements", "I"], ["56.11G", "Restauration traditionnelle", "I"], ["56.11H", "Cafétérias et autres libres services", "I"], ["56.11J", "Restauration de type rapide", "I"], ["56.12Y", "Activités de service de restauration mobile", "I"], ["56.21Y", "Activités de traiteur événementiel", "I"], ["56.22Y", "Activités de service contractuel de restauration et autres activités de service de restauration", "I"], ["56.30Y", "Activités de débit de boissons", "I"], ["56.40Y", "Activités de service d'intermédiation pour des activités de service de restauration", "I"], ["58.11Y", "Édition de livres", "J"], ["58.12Y", "Édition de journaux", "J"], ["58.13Y", "Édition de revues et de périodiques", "J"], ["58.19Y", "Autres activités d'édition, à l'exception de l'édition de logiciels", "J"], ["58.21Y", "Édition de jeux vidéo", "J"], ["58.29Y", "Édition d'autres logiciels", "J"], ["59.11G", "Production de films et programmes audiovisuels", "J"], ["59.11H", "Production de films institutionnels et publicitaires", "J"], ["59.11J", "Production de films pour le cinéma", "J"], ["59.11K", "Production de films et programmes d'animation", "J"], ["59.12Y", "Post-production de films cinématographiques, de vidéos et de programmes de télévision", "J"], ["59.13Y", "Distribution de films cinématographiques et de vidéos", "J"], ["59.14Y", "Projection de films cinématographiques", "J"], ["59.20Y", "Enregistrement sonore et édition musicale", "J"], ["60.10Y", "Radiodiffusion et activités de distribution de contenu audio", "J"], ["60.20G", "Programmation de télévision et télédiffusion", "J"], ["60.20H", "Édition de services de médias à la demande", "J"], ["60.31Y", "Activités d'agence de presse", "J"], ["60.39Y", "Autres activités de distribution de contenu", "J"], ["61.10Y", "Activités de télécommunications filaires, sans fil et satellitaires", "K"], ["61.20Y", "Activités de revente de télécommunications et activités de service d'intermédiation pour les télécommunications", "K"], ["61.90Y", "Autres activités de télécommunications", "K"], ["62.10Y", "Activités de programmation informatique", "K"], ["62.20G", "Conseil en systèmes et logiciels informatiques", "K"], ["62.20H", "Gestion d'installations informatiques et maintenance de systèmes et d'applications informatiques", "K"], ["62.90Y", "Autres activités de service informatique", "K"], ["63.10Y", "Infrastructure informatique, traitement de données, hébergement et activités connexes", "K"], ["63.91Y", "Activités de portail de recherche sur le web", "K"], ["63.92Y", "Autres activités de service d'information", "K"], ["64.11Y", "Activités de banque centrale", "L"], ["64.19Y", "Autre intermédiation monétaire", "L"], ["64.21Y", "Activités de société holding", "L"], ["64.22Y", "Activités de conduit de financement", "L"], ["64.31Y", "Activités de fonds d'investissement sur le marché monétaire ou non monétaire", "L"], ["64.32Y", "Activités de fiducie, comptes de patrimoine et d'agence", "L"], ["64.91Y", "Crédit-bail", "L"], ["64.92Y", "Autre distribution de crédit", "L"], ["64.99Y", "Autres activités des services financiers, hors assurance et fonds de pension, n.c.a.", "L"], ["65.11Y", "Assurance vie", "L"], ["65.12Y", "Assurances non-vie", "L"], ["65.20Y", "Réassurance", "L"], ["65.30Y", "Fonds de pension", "L"], ["66.11Y", "Administration de marchés financiers", "L"], ["66.12Y", "Courtage de valeurs mobilières et de matières premières", "L"], ["66.19G", "Activités des unités non productives détentrices de patrimoine mobilier", "L"], ["66.19H", "Autres activités auxiliaires de services financiers, hors assurance et caisses de retraite, n.c.a.", "L"], ["66.21Y", "Évaluation des risques et dommages", "L"], ["66.22Y", "Activités des agents et courtiers d'assurances", "L"], ["66.29Y", "Activités auxiliaires d'assurance et de fonds de pension n.c.a.", "L"], ["66.30Y", "Activités de gestion de fonds", "L"], ["68.11Y", "Achat et vente de biens propres", "M"], ["68.12Y", "Promotion immobilière", "M"], ["68.20G", "Location de logements", "M"], ["68.20H", "Location et exploitation d'autres biens immobiliers propres ou loués", "M"], ["68.31Y", "Activités de service d'intermédiation pour les activités immobilières", "M"], ["68.32G", "Activités des unités non productives détentrices de patrimoine immobilier", "M"], ["68.32H", "Autres activités immobilières pour compte de tiers n.c.a.", "M"], ["69.10Y", "Activités juridiques", "N"], ["69.20Y", "Activités de comptabilité, de tenue de comptes et d'audit ; conseil fiscal", "N"], ["70.10Y", "Activités des sièges sociaux", "N"], ["70.20Y", "Activités de conseil pour les affaires et autre conseil de gestion", "N"], ["71.11Y", "Activités d'architecture", "N"], ["71.12Y", "Activités d'ingénierie et de conseil technique connexe", "N"], ["71.20G", "Contrôle technique des véhicules", "N"], ["71.20H", "Analyses, essais et inspections techniques", "N"], ["72.10G", "Recherche et développement en biotechnologies", "N"], ["72.10H", "Recherche et développement en autres sciences physiques et naturelles", "N"], ["72.20Y", "Recherche et développement en sciences humaines et sociales", "N"], ["73.11Y", "Activités d'agence de publicité", "N"], ["73.12Y", "Régie publicitaire de médias", "N"], ["73.20Y", "Études de marché et sondages", "N"], ["73.30Y", "Activités de relations publiques et de communication", "N"], ["74.11Y", "Activités de design pour la création de mode ou les produits industriels", "N"], ["74.12Y", "Activités de design graphique et de communication visuelle", "N"], ["74.13Y", "Activités de design d'intérieur", "N"], ["74.14Y", "Autres activités spécialisées de design", "N"], ["74.20Y", "Activités photographiques", "N"], ["74.30Y", "Activités de traduction et d'interprétation", "N"], ["74.91Y", "Activités de courtage et de marketing de brevets", "N"], ["74.99Y", "Toutes les autres activités spécialisées, scientifiques et techniques n.c.a.", "N"], ["75.00Y", "Activités vétérinaires", "N"], ["77.11Y", "Location et location-bail de voitures et véhicules automobiles légers", "O"], ["77.12Y", "Location et location-bail de camions", "O"], ["77.21Y", "Location et location-bail d'articles de loisirs et de sport", "O"], ["77.22Y", "Location et location-bail d'autres biens personnels et domestiques", "O"], ["77.31Y", "Location et location-bail de matériel agricole", "O"], ["77.32Y", "Location et location-bail de machines et équipements pour la construction et le génie civil", "O"], ["77.33Y", "Location et location-bail de machines et équipements de bureau et d'ordinateurs", "O"], ["77.34Y", "Location et location-bail de matériels de transport par eau", "O"], ["77.35Y", "Location et location-bail de matériels de transport aérien", "O"], ["77.39Y", "Location et location-bail d'autres machines, équipements et biens n.c.a.", "O"], ["77.40G", "Services de franchise ou de licence de marques", "O"], ["77.40H", "Autre location-bail de propriété intellectuelle et de produits similaires, à l'exception des œuvres soumises à copyright", "O"], ["77.51Y", "Activités de service d'intermédiation pour la location et la location-bail de voitures, camping-cars et caravanes", "O"], ["77.52Y", "Activités de service d'intermédiation pour la location et la location-bail d'autres biens corporels et d'immobilisations incorporelles non financières", "O"], ["78.10Y", "Activités des agences de placement de main-d'œuvre", "O"], ["78.20G", "Activités d'agence de travail temporaire", "O"], ["78.20H", "Autre mise à disposition de ressources humaines", "O"], ["79.11Y", "Activités d'agence de voyage", "O"], ["79.12Y", "Activités de voyagiste", "O"], ["79.90Y", "Autres activités de service de réservation et activités connexes", "O"], ["80.01Y", "Activités d'investigation et de sécurité privée", "O"], ["80.09Y", "Activités de sécurité n.c.a.", "O"], ["81.10Y", "Activités de soutien combinées pour les installations", "O"], ["81.21Y", "Nettoyage courant des bâtiments", "O"], ["81.22Y", "Autres activités de nettoyage des bâtiments et nettoyage industriel", "O"], ["81.23G", "Désinfection, désinsectisation, dératisation", "O"], ["81.23H", "Autres activités de nettoyage n.c.a.", "O"], ["81.30Y", "Activités de service d'aménagement paysager", "O"], ["82.10Y", "Activités de service de bureau et de soutien administratif", "O"], ["82.20Y", "Activités de centre d'appels", "O"], ["82.30Y", "Organisation de salons professionnels et congrès", "O"], ["82.40Y", "Activités de service d'intermédiation pour des services de soutien aux entreprises n.c.a.", "O"], ["82.91Y", "Activités d'agence de recouvrement et de bureau de crédit", "O"], ["82.92Y", "Activités de conditionnement", "O"], ["82.99Y", "Autres activités de service de soutien aux entreprises n.c.a.", "O"], ["84.11Y", "Activités d'administration publique générale", "P"], ["84.12Y", "Réglementation des soins de santé, de l'enseignement, des services culturels et des autres services sociaux", "P"], ["84.13Y", "Réglementation et contribution à l'amélioration de l'efficacité des activités économiques", "P"], ["84.21Y", "Affaires étrangères", "P"], ["84.22Y", "Défense", "P"], ["84.23Y", "Justice", "P"], ["84.24Y", "Activités d'ordre public et de sécurité civile", "P"], ["84.25Y", "Activités de service d'incendie et de secours", "P"], ["84.30G", "Activités générales de sécurité sociale", "P"], ["84.30H", "Gestion des retraites complémentaires", "P"], ["84.30J", "Distribution sociale de revenus", "P"], ["85.10Y", "Enseignement pré-primaire", "Q"], ["85.20Y", "Enseignement primaire", "Q"], ["85.31Y", "Enseignement secondaire général", "Q"], ["85.32Y", "Enseignement secondaire professionnel", "Q"], ["85.33Y", "Enseignement post-secondaire non supérieur", "Q"], ["85.40Y", "Enseignement supérieur", "Q"], ["85.51Y", "Enseignement de disciplines sportives et d'activités de loisirs", "Q"], ["85.52Y", "Enseignement culturel", "Q"], ["85.53Y", "Enseignement de la conduite", "Q"], ["85.59G", "Formation continue d'adultes", "Q"], ["85.59H", "Tous les autres enseignements n.c.a.", "Q"], ["85.61Y", "Activités de service d'intermédiation dans le domaine de l'appui scolaire et du tutorat", "Q"], ["85.69Y", "Activités de soutien à l'enseignement n.c.a.", "Q"], ["86.10Y", "Activités hospitalières", "R"], ["86.21Y", "Activités de médecine générale", "R"], ["86.22Y", "Activités de médecine spécialisée", "R"], ["86.23Y", "Activités de soins dentaires", "R"], ["86.91Y", "Activités d'imagerie médicale et de laboratoire d'analyse médicale", "R"], ["86.92Y", "Transport de patients par ambulance", "R"], ["86.93Y", "Activités des psychologues et psychothérapeutes, à l'exception des médecins", "R"], ["86.94G", "Activités de soins infirmiers", "R"], ["86.94H", "Activités de maïeutique", "R"], ["86.95Y", "Activités de physiothérapie", "R"], ["86.96Y", "Activités de médecine traditionnelle, complémentaire et alternative", "R"], ["86.97Y", "Activités de service d'intermédiation pour les services médicaux, dentaires et autres services pour la santé humaine", "R"], ["86.99Y", "Autres activités pour la santé humaine n.c.a.", "R"], ["87.10G", "Activités d'hébergement médicalisé pour personnes âgées", "R"], ["87.10H", "Activités d'hébergement médicalisé pour enfants en situation de handicap", "R"], ["87.10J", "Activités d'hébergement médicalisé pour adultes en situation de handicap et autres activités d'hébergement médicalisé", "R"], ["87.20G", "Activités d'hébergement social pour personnes souffrant de maladie mentale", "R"], ["87.20H", "Activités d'hébergement social pour personnes souffrant de toxicomanie", "R"], ["87.30G", "Activités d'hébergement social pour personnes âgées", "R"], ["87.30H", "Activités d'hébergement social pour personnes en situation de handicap physique", "R"], ["87.91Y", "Activités de service d'intermédiation pour des activités de soins en établissement résidentiel", "R"], ["87.99G", "Activités d'hébergement social pour enfants en difficulté", "R"], ["87.99H", "Activités d'hébergement social pour adultes et familles en difficulté et autres activités d'hébergement social n.c.a.", "R"], ["88.10G", "Activités d'action sociale à domicile", "R"], ["88.10H", "Activités d'accueil ou d'accompagnement sans hébergement d'adultes en situation de handicap ou de personnes âgées", "R"], ["88.10J", "Activités de réadaptation professionnelle et réinsertion, aide par le travail", "R"], ["88.91G", "Accueil de jeunes enfants en structure collective", "R"], ["88.91H", "Accueil de jeunes enfants à domicile", "R"], ["88.91J", "Accueil ou accompagnement sans hébergement d'enfants en situation de handicap", "R"], ["88.99G", "Autre accueil ou accompagnement sans hébergement d'enfants et d'adolescents", "R"], ["88.99H", "Toutes les autres activités d'action sociale sans hébergement n.c.a.", "R"], ["90.11Y", "Activités de création littéraire et de composition musicale", "S"], ["90.12Y", "Activités de création en arts visuels", "S"], ["90.13Y", "Autres activités de création artistique", "S"], ["90.20Y", "Activités de spectacle", "S"], ["90.31G", "Gestion d'installations et de lieux de production et de diffusion des arts visuels", "S"], ["90.31H", "Gestion de salles de spectacle vivant", "S"], ["90.39G", "Activités de production et organisation d'évènements culturels", "S"], ["90.39H", "Activités de soutien technique aux spectacles et aux événements culturels", "S"], ["91.11Y", "Activités des bibliothèques", "S"], ["91.12Y", "Activités des centres d'archives", "S"], ["91.21Y", "Activités des musées et collections", "S"], ["91.22Y", "Activité des monuments et sites historiques", "S"], ["91.30Y", "Conservation, restauration et autres activités de soutien pour la préservation du patrimoine culturel", "S"], ["91.41Y", "Activités de gestion de jardins botaniques et zoologiques", "S"], ["91.42Y", "Activités de gestion de réserves naturelles", "S"], ["92.00Y", "Activités de jeux d'argent et de paris", "S"], ["93.11Y", "Gestion d'installations sportives", "S"], ["93.12Y", "Activités des clubs de sports", "S"], ["93.13Y", "Activités des centres de fitness", "S"], ["93.19Y", "Autres activités sportives n.c.a.", "S"], ["93.21Y", "Activités des parcs d'attractions et parcs à thème", "S"], ["93.29Y", "Activités récréatives et de loisirs n.c.a.", "S"], ["94.11Y", "Activités des organisations patronales et des chambres représentatives", "T"], ["94.12Y", "Activités des organisations professionnelles", "T"], ["94.20Y", "Activités des syndicats de salariés", "T"], ["94.91Y", "Activités des organisations religieuses", "T"], ["94.92Y", "Activités des organisations politiques", "T"], ["94.99Y", "Activités des organisations associatives n.c.a.", "T"], ["95.10Y", "Réparation et entretien d'ordinateurs et d'équipements de communication", "T"], ["95.21Y", "Réparation et entretien de produits électroniques grand public", "T"], ["95.22Y", "Réparation et entretien d'appareils électroménagers et d'équipements pour la maison et le jardin", "T"], ["95.23Y", "Réparation et entretien de chaussures et d'articles en cuir", "T"], ["95.24Y", "Réparation et entretien de meubles et d'équipements du foyer", "T"], ["95.25Y", "Réparation et entretien d'articles d'horlogerie et de bijouterie", "T"], ["95.29G", "Réparation et entretien de cycles et autres engins de la mobilité douce", "T"], ["95.29H", "Réparation et entretien de tous les autres biens personnels ou domestiques n.c.a.", "T"], ["95.31G", "Réparation et entretien de véhicules automobiles légers (moins de 3,5 tonnes)", "T"], ["95.31H", "Réparation et entretien d'autres véhicules automobiles", "T"], ["95.32Y", "Réparation et entretien de motocycles", "T"], ["95.40Y", "Activités de service d'intermédiation pour la réparation et l'entretien d'ordinateurs, de biens personnels et domestiques et d'automobiles et motocycles", "T"], ["96.10G", "Blanchisserie-teinturerie de gros", "T"], ["96.10H", "Blanchisserie-teinturerie de détail", "T"], ["96.21G", "Coiffure et activités de barbier en salon", "T"], ["96.21H", "Coiffure et activités de barbier hors salon", "T"], ["96.22Y", "Soins de beauté et autres activités de traitement esthétique", "T"], ["96.23Y", "Activités de spa, de sauna et de bain de vapeur", "T"], ["96.30Y", "Services funéraires et activités connexes", "T"], ["96.40Y", "Activités de service d'intermédiation pour des services aux personnes", "T"], ["96.91Y", "Activités d'offre de services domestiques aux personnes", "T"], ["96.99G", "Services pour animaux de compagnie", "T"], ["96.99H", "Toutes les autres activités de service aux personnes n.c.a.", "T"], ["97.00Y", "Activités des ménages en tant qu'employeurs de personnel domestique", "U"], ["98.10Y", "Activités indifférenciées des ménages en tant que producteurs de biens pour usage propre", "U"], ["98.20Y", "Activités indifférenciées des ménages en tant que producteurs de services pour usage propre", "U"], ["99.00Y", "Activités des organisations et organismes extraterritoriaux", "V"]];
+const TYPE_PERSONNE_INFO = [['dirigeant','Dirigeant'],['elu','Élu']];
+const NAF_MAP = Object.fromEntries(NAF_CODES.map(([c,l])=>[c,l]));
+function normalizeStr(s){
+  return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+}
+
+// clé état -> paramètre API réellement envoyé (quand différent)
+const PARAM_MAP = { naf_codes:'activite_principale', ca_minimum:'ca_min', ca_maximum:'ca_max' };
+
+const state = {
+  text: {}, chips: {}, bools: {}
+};
+
+/* =========================================================
+   RENDU DES FORMULAIRES
+   ========================================================= */
+function fieldText(key,label,hint,type){
+  type = type || 'text';
+  return `<div class="field">
+    <label>${label}</label>
+    <input type="${type}" data-key="${key}" data-kind="text">
+    ${hint ? `<div class="hint">${hint}</div>` : ''}
+  </div>`;
+}
+function fieldSelect(key,label,options){
+  const opts = options.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  return `<div class="field"><label>${label}</label>
+    <select data-key="${key}" data-kind="text">${opts}</select></div>`;
+}
+// Chips à sélection MULTIPLE (courtes étiquettes) : PME/ETI/GE, régions, type de personne…
+function fieldChipsMulti(key,label,pairs,hint){
+  const chips = pairs.map(([v,l])=>`<span class="chip" data-key="${key}" data-val="${v}" title="${l}">${l}</span>`).join('');
+  return `<div class="field wide">
+    <label>${label} <span class="hint" style="font-weight:400;">(plusieurs choix possibles)</span></label>
+    <div class="chips" data-group="${key}">${chips}</div>
+    ${hint?`<div class="hint">${hint}</div>`:''}
+  </div>`;
+}
+// Liste à cocher pour les champs avec des libellés longs / une info-bulle explicative (tranche d'effectif, section NAF)
+function fieldChecklist(key,label,items,hint){
+  // items: [code, libellé court, libellé long optionnel]
+  const rows = items.map(([code,short,long])=>`
+    <label class="chk-item" data-key="${key}" data-val="${code}">
+      <input type="checkbox" data-key="${key}" data-val="${code}">
+      <span><span class="chk-code">${code}</span> — ${short}${long?`<span class="chk-desc">${long}</span>`:''}</span>
+    </label>`).join('');
+  return `<div class="field wide">
+    <label>${label} <span class="hint" style="font-weight:400;">(plusieurs choix possibles)</span></label>
+    <div class="checklist" data-group="${key}">${rows}</div>
+    ${hint?`<div class="hint">${hint}</div>`:''}
+  </div>`;
+}
+
+document.getElementById('pane-general').innerHTML = `
+  <div class="section-title">Recherche générale</div>
+  <p class="section-sub">Mots-clés, localisation et nature de l'activité.</p>
+  <div class="grid">
+    ${fieldText('q','Mots-clés (nom, enseigne…)','Ex : Boulangerie, ou "siren:130025265"')}
+    ${fieldText('code_postal','Code(s) postal(aux)')}
+    ${fieldText('code_commune','Code(s) commune INSEE')}
+    ${fieldText('departement','Département(s)','Ex : 38,69')}
+    ${fieldText('epci','EPCI')}
+    ${fieldText('code_collectivite_territoriale','Code collectivité territoriale')}
+    ${fieldText('nature_juridique','Nature juridique','Ex : 5710')}
+    ${fieldSelect('etat_administratif','État administratif',[['','Indifférent'],['A','Actif'],['C','Cessé']])}
+    ${fieldText('include','Champs additionnels (include)','Paramètre avancé de l’API')}
+    ${fieldText('limite_matching_etablissements','Limite établissements liés','number')}
+  </div>
+  <div class="field wide">
+    <label>Code(s) NAF / secteur d’activité <span class="hint" style="font-weight:400;">(recherche par code ou par mot-clé, plusieurs choix possibles)</span></label>
+    <div class="naf-search">
+      <input type="text" id="nafInput" placeholder="Ex : 47.11, boulangerie, informatique, restauration…" autocomplete="off">
+      <div class="naf-suggestions" id="nafSuggestions" style="display:none;"></div>
+    </div>
+    <div class="chips" id="nafSelected"></div>
+  </div>
+  ${fieldChipsMulti('region','Région(s)',REGION_INFO)}
+  ${fieldChipsMulti('categorie_entreprise','Catégorie d’entreprise',CATEGORIE_INFO)}
+  ${fieldChecklist('tranche_effectif_salarie','Tranche d’effectif salarié',TRANCHE_INFO)}
+  ${fieldChecklist('section_activite_principale','Section d’activité principale',SECTION_INFO)}
+`;
+
+document.getElementById('pane-financier').innerHTML = `
+  <div class="section-title">Critères financiers</div>
+  <p class="section-sub">Chiffre d’affaires, résultat net et effectifs (dernier exercice connu).</p>
+  <div class="grid">
+    ${fieldText('ca_minimum','Chiffre d’affaires minimum (€)','number')}
+    ${fieldText('ca_maximum','Chiffre d’affaires maximum (€)','number')}
+    ${fieldText('resultat_net_min','Résultat net minimum (€)','number')}
+    ${fieldText('resultat_net_max','Résultat net maximum (€)','number')}
+    ${fieldText('effectif_min','Effectif minimum','number')}
+    ${fieldText('effectif_max','Effectif maximum','number')}
+  </div>
+`;
+
+document.getElementById('pane-personnes').innerHTML = `
+  <div class="section-title">Dirigeants &amp; personnes liées</div>
+  <p class="section-sub">Recherchez les entreprises associées à une personne physique en particulier.</p>
+  <div class="grid">
+    ${fieldText('nom_personne','Nom de la personne')}
+    ${fieldText('prenoms_personne','Prénom(s) de la personne')}
+    ${fieldText('date_naissance_personne_min','Date de naissance min','date')}
+    ${fieldText('date_naissance_personne_max','Date de naissance max','date')}
+  </div>
+  ${fieldChipsMulti('type_personne','Type de personne',TYPE_PERSONNE_INFO)}
+`;
+
+(function(){
+  const rows = BOOL_FIELDS.map(([k,l])=>fieldSelect(k,l,TRI)).join('');
+  document.getElementById('pane-qualifications').innerHTML = `
+    <div class="section-title">Qualifications &amp; labels</div>
+    <p class="section-sub">Filtres booléens issus des différentes sources administratives (INSEE, Qualiopi, RGE, ESS…).</p>
+    <div class="grid">${rows}
+      ${fieldText('id_convention_collective','ID convention collective (IDCC)')}
+      ${fieldText('id_finess','ID FINESS')}
+      ${fieldText('id_rge','ID RGE')}
+      ${fieldText('id_uai','ID UAI')}
+    </div>
+  `;
+})();
+
+// Onglet Export
+const EXPORT_BASE_COLUMNS = [
+  ['siren','SIREN'], ['nom_complet','Nom complet'], ['nom_raison_sociale','Raison sociale'],
+  ['sigle','Sigle'], ['nature_juridique','Nature juridique'], ['categorie_entreprise','Catégorie'],
+  ['date_creation','Date de création'], ['etat_administratif','État administratif'],
+];
+const EXPORT_ACTIVITY_COLUMNS = [
+  ['activite_principale','Code NAF'], ['libelle_activite_principale','Libellé du code NAF'],
+  ['section_activite_principale','Section activité'],
+  ['tranche_effectif_salarie','Tranche effectif'], ['nombre_etablissements','Nb établissements'],
+];
+const EXPORT_ADDRESS_COLUMNS = [
+  ['siege_adresse','Adresse du siège'], ['siege_code_postal','Code postal siège'],
+  ['siege_commune','Commune siège'], ['siege_siret','SIRET du siège'],
+];
+const EXPORT_FINANCE_COLUMNS = [
+  ['finance_annee','Année exercice'], ['finance_ca','Chiffre d’affaires'], ['finance_resultat_net','Résultat net'],
+];
+const EXPORT_QUALIF_COLUMNS = [
+  ['est_association','Association'], ['est_bio','Bio'], ['est_ess','ESS'], ['est_rge','RGE'],
+  ['est_qualiopi','Qualiopi'], ['est_siae','SIAE'], ['egapro_renseignee','Égapro renseigné'],
+  ['convention_collective_renseignee','Convention collective'],
+];
+const DIRIGEANT_FIELDS = [
+  ['nom','Nom'], ['prenoms','Prénoms'], ['qualite','Qualité'],
+  ['annee_de_naissance','Année de naissance'], ['type_dirigeant','Type'],
+];
+
+function checkGrid(cols, checkedByDefault){
+  return `<div class="check-grid">${cols.map(([k,l])=>`
+    <label class="chk"><input type="checkbox" data-col="${k}" ${checkedByDefault.includes(k)?'checked':''}> ${l}</label>
+  `).join('')}</div>`;
+}
+
+document.getElementById('pane-export').innerHTML = `
+  <div class="section-title">Colonnes à exporter</div>
+  <p class="section-sub">Choisissez les informations à inclure dans le fichier CSV. Le SIREN et le nom sont recommandés pour identifier chaque ligne.</p>
+
+  <div class="export-group"><h4>Identité</h4>${checkGrid(EXPORT_BASE_COLUMNS,['siren','nom_complet'])}</div>
+  <div class="export-group"><h4>Activité</h4>${checkGrid(EXPORT_ACTIVITY_COLUMNS,['activite_principale'])}</div>
+  <div class="export-group"><h4>Adresse du siège</h4>${checkGrid(EXPORT_ADDRESS_COLUMNS,['siege_adresse','siege_commune'])}</div>
+  <div class="export-group"><h4>Financier (dernier exercice connu)</h4>${checkGrid(EXPORT_FINANCE_COLUMNS,[])}</div>
+  <div class="export-group"><h4>Qualifications</h4>${checkGrid(EXPORT_QUALIF_COLUMNS,[])}</div>
+
+  <hr class="divider">
+  <div class="export-group">
+    <h4>Dirigeants</h4>
+    <div class="field" style="max-width:220px;margin-bottom:12px;">
+      <label>Nombre de dirigeants à inclure</label>
+      <input type="number" id="maxDirigeants" value="1" min="0" max="10">
+    </div>
+    ${checkGrid(DIRIGEANT_FIELDS,['nom','prenoms'])}
+  </div>
+
+  <hr class="divider">
+  <label class="chk"><input type="checkbox" id="includeRawJson"> Ajouter une colonne avec la fiche JSON brute complète (pour vérification / usage avancé)</label>
+`;
+
+/* =========================================================
+   ONGLETS
+   ========================================================= */
+const TAB_DEFS = [
+  ['general','Général'],['financier','Financier'],['personnes','Dirigeants'],
+  ['qualifications','Qualifications'],['export','Export']
+];
+document.getElementById('tabs').innerHTML = TAB_DEFS.map(([id,l],i)=>
+  `<button class="tab-btn ${i===0?'active':''}" data-tab="${id}">${l}</button>`).join('');
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('.tab-btn'); if(!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pane-'+btn.dataset.tab).classList.add('active');
+});
+
+// chips : sélection MULTIPLE — chaque clic ajoute/retire la valeur du groupe
+function toggleMultiValue(key, val, on){
+  if(!Array.isArray(state.chips[key])) state.chips[key] = [];
+  const arr = state.chips[key];
+  const i = arr.indexOf(val);
+  if(on && i === -1) arr.push(val);
+  if(!on && i !== -1) arr.splice(i,1);
+}
+document.querySelector('.panel').addEventListener('click', e=>{
+  const chip = e.target.closest('.chip');
+  if(chip){
+    const on = !chip.classList.contains('on');
+    chip.classList.toggle('on', on);
+    toggleMultiValue(chip.dataset.key, chip.dataset.val, on);
+    return;
+  }
+});
+document.querySelector('.panel').addEventListener('change', e=>{
+  const box = e.target.closest('.checklist input[type=checkbox]');
+  if(box){
+    toggleMultiValue(box.dataset.key, box.dataset.val, box.checked);
+  }
+});
+
+/* ---- recherche NAF (code + mot-clé) ---- */
+state.chips['naf_codes'] = [];
+const nafInput = document.getElementById('nafInput');
+const nafSuggestions = document.getElementById('nafSuggestions');
+const nafSelected = document.getElementById('nafSelected');
+
+function renderNafSelected(){
+  const arr = state.chips['naf_codes'];
+  nafSelected.innerHTML = arr.map(code=>{
+    const label = NAF_MAP[code] || '';
+    return `<span class="chip on" data-naf-selected="${code}" title="${escapeHtmlAttr(label)}">
+      ${code} — ${label.length>34 ? label.slice(0,34)+'…' : label}
+      <span class="rm" data-naf-remove="${code}">✕</span>
+    </span>`;
+  }).join('');
+}
+function escapeHtmlAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+
+function renderNafSuggestions(query){
+  const q = normalizeStr(query.trim());
+  if(!q){ nafSuggestions.style.display='none'; nafSuggestions.innerHTML=''; return; }
+  const selected = new Set(state.chips['naf_codes']);
+  const matches = NAF_CODES.filter(([code,label])=>
+    !selected.has(code) && (normalizeStr(code).includes(q) || normalizeStr(label).includes(q))
+  ).slice(0,40);
+  if(!matches.length){
+    nafSuggestions.innerHTML = `<div class="naf-empty">Aucun code ou secteur ne correspond à « ${query} ».</div>`;
+  }else{
+    nafSuggestions.innerHTML = matches.map(([code,label,section])=>
+      `<div class="naf-option" data-naf-pick="${code}">
+        <span class="naf-code">${code}</span><span>${label}</span><span class="naf-sec">Sect. ${section}</span>
+      </div>`).join('');
+  }
+  nafSuggestions.style.display = 'block';
+}
+
+nafInput.addEventListener('input', ()=> renderNafSuggestions(nafInput.value));
+nafInput.addEventListener('focus', ()=> { if(nafInput.value) renderNafSuggestions(nafInput.value); });
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.naf-search')) { nafSuggestions.style.display='none'; }
+});
+nafSuggestions.addEventListener('click', e=>{
+  const opt = e.target.closest('[data-naf-pick]'); if(!opt) return;
+  const code = opt.dataset.nafPick;
+  if(!state.chips['naf_codes'].includes(code)) state.chips['naf_codes'].push(code);
+  nafInput.value = '';
+  nafSuggestions.style.display = 'none';
+  renderNafSelected();
+});
+nafSelected.addEventListener('click', e=>{
+  const rm = e.target.closest('[data-naf-remove]'); if(!rm) return;
+  const code = rm.dataset.nafRemove;
+  state.chips['naf_codes'] = state.chips['naf_codes'].filter(c=>c!==code);
+  renderNafSelected();
+});
+
+/* =========================================================
+   RECHERCHE API
+   ========================================================= */
+const API_URL = 'https://recherche-entreprises.api.gouv.fr/search';
+let allResults = [];
+let abortSearch = false;
+let currentPage = 1;
+const PAGE_SIZE = 20;
+
+function collectFilters(){
+  const out = {};
+  document.querySelectorAll('[data-kind="text"]').forEach(el=>{
+    if(el.value) out[el.dataset.key] = el.value.trim();
+  });
+  // les champs à sélection multiple envoient une liste de valeurs séparées par des virgules,
+  // exactement comme l'API l'attend (ex : section_activite_principale=A,J,U)
+  Object.entries(state.chips).forEach(([k,arr])=>{
+    if(Array.isArray(arr) && arr.length) out[k] = arr.join(',');
+  });
+  return out;
+}
+
+function buildParams(filters, page){
+  const params = new URLSearchParams();
+  params.set('page', page);
+  params.set('per_page', 25);
+  Object.entries(filters).forEach(([k,v])=>{
+    const paramName = PARAM_MAP[k] || k;
+    params.set(paramName, v);
+  });
+  return params;
+}
+
+function showMsg(text, kind){
+  document.getElementById('messages').innerHTML = `<div class="msg ${kind}">${text}</div>`;
+}
+function clearMsg(){ document.getElementById('messages').innerHTML = ''; }
+
+async function runSearch(){
+  const filters = collectFilters();
+  const maxResults = parseInt(document.getElementById('maxResults').value,10) || 1000;
+  allResults = [];
+  abortSearch = false;
+  currentPage = 1;
+  clearMsg();
+  document.getElementById('btnSearch').disabled = true;
+  document.getElementById('btnStop').style.display = 'inline-block';
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('stampCount').textContent = '…';
+
+  let page = 1, totalPages = null;
+  try{
+    while(true){
+      if(abortSearch) break;
+      const params = buildParams(filters, page);
+      let resp;
+      try{
+        resp = await fetch(`${API_URL}?${params.toString()}`, { headers:{accept:'application/json'} });
+      }catch(networkErr){
+        throw new Error("Impossible de joindre l'API (connexion réseau ou CORS bloqué par le navigateur).");
+      }
+      if(resp.status === 429){
+        await sleep(1500);
+        continue;
+      }
+      if(!resp.ok){
+        const t = await resp.text().catch(()=> '');
+        throw new Error(`Erreur HTTP ${resp.status} : ${t.slice(0,200)}`);
+      }
+      const data = await resp.json();
+      const results = data.results || [];
+      allResults = allResults.concat(results);
+      if(totalPages === null) totalPages = data.total_pages || 1;
+
+      const pct = totalPages ? Math.min(100, Math.round((page/totalPages)*100)) : 0;
+      document.getElementById('progressFill').style.width = pct+'%';
+      document.getElementById('progressLabel').textContent =
+        `page ${page}/${totalPages||'?'} · ${allResults.length} entreprise(s) récupérée(s)`;
+      document.getElementById('stampCount').textContent = allResults.length;
+
+      if(results.length < 25) break;
+      if(allResults.length >= maxResults) break;
+      page += 1;
+      await sleep(180);
+    }
+    if(allResults.length >= maxResults){
+      showMsg(`Limite de ${maxResults} résultats atteinte — augmentez la limite pour récupérer davantage de lignes.`,'info');
+    }
+    renderResults();
+  }catch(err){
+    showMsg(err.message,'error');
+    document.getElementById('stampCount').textContent = allResults.length || '—';
+  }finally{
+    document.getElementById('btnSearch').disabled = false;
+    document.getElementById('btnStop').style.display = 'none';
+  }
+}
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+document.getElementById('btnSearch').addEventListener('click', runSearch);
+document.getElementById('btnStop').addEventListener('click', ()=>{ abortSearch = true; });
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  document.querySelectorAll('[data-kind="text"]').forEach(el=>el.value='');
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('.checklist input[type=checkbox]').forEach(c=>c.checked=false);
+  state.chips = {};
+  state.chips['naf_codes'] = [];
+  renderNafSelected();
+  clearMsg();
+});
+
+/* =========================================================
+   AFFICHAGE DES RÉSULTATS
+   ========================================================= */
+function siegeOf(ent){ return ent.siege || {}; }
+function formatAdresse(siege){
+  if(siege.geo_adresse) return siege.geo_adresse;
+  if(siege.adresse) return siege.adresse;
+  const parts = [siege.numero_voie, siege.type_voie, siege.libelle_voie].filter(Boolean);
+  return parts.join(' ');
+}
+function communeOf(siege){ return siege.libelle_commune || siege.commune || ''; }
+function codePostalOf(siege){ return siege.code_postal || ''; }
+function latestFinance(ent){
+  const fin = ent.finances || {};
+  const years = Object.keys(fin).sort();
+  if(!years.length) return {annee:'',ca:'',resultat_net:''};
+  const y = years[years.length-1];
+  return {annee:y, ca:fin[y].ca ?? '', resultat_net:fin[y].resultat_net ?? ''};
+}
+const TRANCHE_MAP = Object.fromEntries(TRANCHE_INFO.map(([c,s])=>[c,s]));
+function effectifLabel(ent){
+  const code = ent.tranche_effectif_salarie;
+  if(!code) return '—';
+  return TRANCHE_MAP[code] ? `${TRANCHE_MAP[code]} (${code})` : code;
+}
+function premierDirigeant(ent){
+  const d = (ent.dirigeants||[])[0];
+  if(!d) return '—';
+  return [d.prenoms,d.nom].filter(Boolean).join(' ') || d.denomination || '—';
+}
+
+function renderResults(){
+  document.getElementById('results-section').style.display = allResults.length ? 'block' : 'none';
+  currentPage = 1;
+  renderPage();
+}
+
+function renderPage(){
+  const start = (currentPage-1)*PAGE_SIZE;
+  const rows = allResults.slice(start, start+PAGE_SIZE);
+  const tbody = document.getElementById('resultsBody');
+  tbody.innerHTML = rows.map((ent,i)=>{
+    const siege = siegeOf(ent);
+    const idx = start+i;
+    return `<tr>
+      <td class="siren">${ent.siren||''}</td>
+      <td>${ent.nom_complet || ent.nom_raison_sociale || ''}</td>
+      <td><span class="badge">${ent.activite_principale||'—'}</span>${NAF_MAP[ent.activite_principale] ? `<div class="small-label">${NAF_MAP[ent.activite_principale]}</div>` : ''}</td>
+      <td>${ent.categorie_entreprise||'—'}</td>
+      <td>${communeOf(siege)||'—'}</td>
+      <td>${effectifLabel(ent)}</td>
+      <td><details class="fiche"><summary>détail</summary><pre>${escapeHtml(JSON.stringify(ent,null,2))}</pre></details></td>
+      <td><button class="ghost small" data-etab-idx="${idx}">Établissements</button></td>
+    </tr>`;
+  }).join('');
+  const totalPages = Math.max(1, Math.ceil(allResults.length/PAGE_SIZE));
+  document.getElementById('pgLabel').textContent = `page ${currentPage}/${totalPages} · ${allResults.length} résultat(s)`;
+  document.getElementById('pgPrev').disabled = currentPage<=1;
+  document.getElementById('pgNext').disabled = currentPage>=totalPages;
+}
+document.getElementById('pgPrev').addEventListener('click', ()=>{ if(currentPage>1){currentPage--; renderPage();} });
+document.getElementById('pgNext').addEventListener('click', ()=>{
+  const totalPages = Math.max(1, Math.ceil(allResults.length/PAGE_SIZE));
+  if(currentPage<totalPages){currentPage++; renderPage();}
+});
+function escapeHtml(s){ return s.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+document.getElementById('resultsBody').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-etab-idx]'); if(!btn) return;
+  const ent = allResults[parseInt(btn.dataset.etabIdx,10)];
+  if(ent) openEtablissementsModal(ent);
+});
+document.getElementById('etabClose').addEventListener('click', closeEtablissementsModal);
+document.getElementById('etabOverlay').addEventListener('click', e=>{
+  if(e.target.id === 'etabOverlay') closeEtablissementsModal();
+});
+
+/* =========================================================
+   RÉCUPÉRATION DES ÉTABLISSEMENTS D'UNE ENTREPRISE
+   ---------------------------------------------------------
+   L'API ne propose pas d'endpoint "tous les établissements d'un SIREN" :
+   le champ matching_etablissements n'est rempli que lors d'une recherche
+   textuelle "classique" (dénomination), pas lors d'une recherche directe
+   par SIREN. On recherche donc par nom et on repère l'entreprise voulue
+   par son SIREN dans les résultats.
+   ========================================================= */
+let lastEtabResults = null;   // ensemble complet (Map siret -> établissement), fusionné sur plusieurs requêtes
+let lastEtabEnt = null;
+let etabFilter = 'tous';      // 'tous' | 'ouverts'
+
+function closeEtablissementsModal(){
+  document.getElementById('etabOverlay').style.display = 'none';
+}
+
+// Construit plusieurs variantes de texte de recherche pour maximiser les chances de
+// retrouver TOUS les établissements (l'API ne matche que sur une recherche textuelle,
+// donc une seule requête peut en manquer certains).
+function stripFormeJuridique(s){
+  if(!s) return '';
+  return s.replace(/\b(SARL|SAS|SASU|EURL|SCI|EIRL|SA|SNC|SCOP|SCOOP|GIE|EI|SC)\b/gi,'')
+          .replace(/\s+/g,' ').trim();
+}
+function buildQueryVariants(ent){
+  const variants = [];
+  const add = s => { s = (s||'').trim(); if(s && !variants.includes(s)) variants.push(s); };
+  add(ent.nom_complet);
+  add(ent.nom_raison_sociale);
+  add(ent.sigle);
+  add(stripFormeJuridique(ent.nom_complet));
+  add(stripFormeJuridique(ent.nom_raison_sociale));
+  return variants.slice(0,5); // on plafonne à 5 requêtes de recherche pour rester raisonnable
+}
+
+// Découpage géographique de secours : quand une seule requête plafonne à 100
+// établissements (limite technique de l'API), on relance la recherche
+// département par département (partition plus fine et plus fiable que les
+// régions, qui peuvent elles-mêmes dépasser 100 établissements pour une
+// grande enseigne concentrée dans une seule région).
+const DEPARTEMENTS = [
+  '01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19',
+  '2A','2B','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','39',
+  '40','41','42','43','44','45','46','47','48','49','50','51','52','53','54','55','56','57','58','59',
+  '60','61','62','63','64','65','66','67','68','69','70','71','72','73','74','75','76','77','78','79',
+  '80','81','82','83','84','85','86','87','88','89','90','91','92','93','94','95',
+  '971','972','973','974','976',
+];
+
+async function findMatchingEtablissements(nom, extraParams, siren){
+  for(let page=1; page<=5; page++){
+    const params = new URLSearchParams(Object.assign({ q: nom, per_page: 25, page, limite_matching_etablissements: 100 }, extraParams));
+    const resp = await fetch(`${API_URL}?${params.toString()}`, { headers:{accept:'application/json'} });
+    if(resp.status === 429){ await sleep(1500); page--; continue; }
+    if(!resp.ok) throw new Error(`Erreur HTTP ${resp.status}`);
+    const data = await resp.json();
+    const results = data.results || [];
+    const found = results.find(r=>r.siren === siren);
+    if(found) return found.matching_etablissements || [];
+    if(results.length < 25) return null;
+    await sleep(180);
+  }
+  return null;
+}
+
+async function openEtablissementsModal(ent){
+  const overlay = document.getElementById('etabOverlay');
+  const body = document.getElementById('etabBody');
+  const toolbar = document.getElementById('etabToolbar');
+  const nom = ent.nom_complet || ent.nom_raison_sociale || '';
+  overlay.style.display = 'flex';
+  toolbar.style.display = 'none';
+  document.getElementById('etabTitle').textContent = nom || `SIREN ${ent.siren}`;
+  document.getElementById('etabSubtitle').textContent = `SIREN ${ent.siren} · recherche des établissements en cours…`;
+  body.innerHTML = `<div class="progress-bar"><div style="width:30%;"></div></div>`;
+  lastEtabResults = null; lastEtabEnt = ent; etabFilter = 'tous';
+  document.querySelectorAll('#etabToolbar .chip').forEach(c=>c.classList.toggle('on', c.dataset.etabFilter==='tous'));
+
+  if(!nom){
+    document.getElementById('etabSubtitle').textContent = `SIREN ${ent.siren}`;
+    body.innerHTML = `<div class="msg error">Aucune dénomination disponible pour cette entreprise, impossible de lancer la recherche textuelle nécessaire.</div>`;
+    return;
+  }
+
+  const variants = buildQueryVariants(ent);
+  const merged = new Map(); // siret -> établissement
+  const targetTotal = ent.nombre_etablissements || null;
+  const mergeIn = etabs => (etabs||[]).forEach(e=>{ if(e.siret) merged.set(e.siret, e); });
+  const setSub = txt => document.getElementById('etabSubtitle').textContent = txt;
+  const reachedTarget = () => targetTotal ? merged.size >= targetTotal : false;
+  let cappedDepartements = [];
+
+  try{
+    // Phase 1 — plusieurs formulations du nom, sans filtre géographique
+    for(let vi=0; vi<variants.length && !reachedTarget(); vi++){
+      setSub(`SIREN ${ent.siren} · recherche ${vi+1}/${variants.length} (« ${variants[vi]} »)…`);
+      mergeIn(await findMatchingEtablissements(variants[vi], {}, ent.siren));
+      await sleep(180);
+    }
+
+    // Phase 2 — si le compte plafonne (ou reste sous le total INSEE connu), on
+    // reprend département par département pour contourner la limite de 100 par requête.
+    const needsExpansion = targetTotal ? !reachedTarget() : merged.size >= 100;
+    if(needsExpansion && variants.length){
+      const primary = variants[0];
+      for(let di=0; di<DEPARTEMENTS.length && !reachedTarget(); di++){
+        const dep = DEPARTEMENTS[di];
+        setSub(`SIREN ${ent.siren} · recherche par département ${di+1}/${DEPARTEMENTS.length} (${dep})… · ${merged.size} trouvé(s)`);
+        const etabs = await findMatchingEtablissements(primary, {departement:dep}, ent.siren);
+        if(etabs && etabs.length >= 100) cappedDepartements.push(dep);
+        mergeIn(etabs);
+        await sleep(180);
+      }
+    }
+
+    lastEtabResults = [...merged.values()];
+
+    if(!lastEtabResults.length){
+      document.getElementById('etabSubtitle').textContent = `SIREN ${ent.siren}`;
+      body.innerHTML = `<div class="msg error">Aucun établissement retrouvé, même après ${variants.length} recherche(s) textuelle(s) différente(s) (« ${variants.join(' » / « ')} »). L'API ne fournit pas d'accès direct à la liste des établissements par SIREN — certaines entreprises très génériques ou peu répandues sous ce nom peuvent rester introuvables par ce biais.</div>`;
+      return;
+    }
+    toolbar.style.display = 'flex';
+    let subtitle = `SIREN ${ent.siren} · ${lastEtabResults.length} établissement(s) distinct(s) retrouvé(s)`
+      + (targetTotal ? ` sur ${targetTotal} déclaré(s) au total par l'INSEE` : '');
+    if(targetTotal && lastEtabResults.length < targetTotal){
+      subtitle += ' · liste probablement incomplète (limite technique de l’API)';
+    }
+    if(cappedDepartements.length){
+      subtitle += ` · attention : le département ${cappedDepartements.join(', ')} contient à lui seul ≥100 établissements, la liste peut y être incomplète`;
+    }
+    document.getElementById('etabSubtitle').textContent = subtitle;
+    renderEtablissements();
+  }catch(err){
+    document.getElementById('etabSubtitle').textContent = `SIREN ${ent.siren}`;
+    body.innerHTML = `<div class="msg error">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function currentEtabList(){
+  if(!lastEtabResults) return [];
+  if(etabFilter === 'ouverts') return lastEtabResults.filter(e=>e.etat_administratif === 'A');
+  return lastEtabResults;
+}
+
+function renderEtablissements(){
+  const body = document.getElementById('etabBody');
+  const list = currentEtabList();
+  if(!list.length){
+    body.innerHTML = `<div class="msg info">Aucun établissement ne correspond à ce filtre.</div>`;
+    return;
+  }
+  body.innerHTML = list.map(e=>{
+    const etat = (e.etat_administratif === 'A') ? 'actif' : 'ferme';
+    const etatLabel = (e.etat_administratif === 'A') ? 'Ouvert' : 'Fermé';
+    return `<div class="etab-row">
+      <span class="etab-siret">${e.siret||''}</span>
+      <span class="etab-addr">${e.enseigne ? e.enseigne+' — ' : ''}${formatAdresse(e)||'adresse non renseignée'}</span>
+      <span class="etab-state ${etat}">${etatLabel}${e.est_siege ? ' · siège' : ''}</span>
+      <span class="etab-meta">${codePostalOf(e)} ${communeOf(e)}${e.activite_principale ? ' · NAF '+e.activite_principale : ''}</span>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('etabToolbar').addEventListener('click', e=>{
+  const chip = e.target.closest('[data-etab-filter]'); if(!chip) return;
+  document.querySelectorAll('#etabToolbar .chip').forEach(c=>c.classList.remove('on'));
+  chip.classList.add('on');
+  etabFilter = chip.dataset.etabFilter;
+  renderEtablissements();
+});
+
+function exportEtablissementsCsv(){
+  const list = currentEtabList();
+  if(!list.length) return;
+  const headers = ['siret','enseigne','adresse','code_postal','commune','activite_principale','etat_administratif','est_siege'];
+  const lines = [headers.join(';')];
+  list.forEach(e=>{
+    const row = [
+      e.siret||'', e.enseigne||'', formatAdresse(e), codePostalOf(e), communeOf(e),
+      e.activite_principale||'', e.etat_administratif||'', e.est_siege ? 'oui':'non'
+    ];
+    lines.push(row.map(csvEscape).join(';'));
+  });
+  const csvContent = '\uFEFF' + lines.join('\r\n');
+  const blob = new Blob([csvContent], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `etablissements_siren_${lastEtabEnt.siren}_${etabFilter}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+document.getElementById('etabExportBtn').addEventListener('click', exportEtablissementsCsv);
+
+/* =========================================================
+   EXPORT CSV
+   ========================================================= */
+function csvEscape(v){
+  if(v===null || v===undefined) return '';
+  const s = String(v);
+  if(/[",\n;]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+
+function selectedColumns(){
+  const cols = [];
+  document.querySelectorAll('#pane-export [data-col]').forEach(el=>{
+    if(el.checked) cols.push(el.dataset.col);
+  });
+  return cols;
+}
+
+function getFieldValue(ent, col){
+  const siege = siegeOf(ent);
+  switch(col){
+    case 'siege_adresse': return formatAdresse(siege);
+    case 'siege_code_postal': return codePostalOf(siege);
+    case 'siege_commune': return communeOf(siege);
+    case 'siege_siret': return siege.siret || '';
+    case 'finance_annee': return latestFinance(ent).annee;
+    case 'finance_ca': return latestFinance(ent).ca;
+    case 'finance_resultat_net': return latestFinance(ent).resultat_net;
+    case 'libelle_activite_principale': return NAF_MAP[ent.activite_principale] || '';
+    default: return ent[col] ?? '';
+  }
+}
+const COLUMN_LABELS = Object.fromEntries(
+  [...EXPORT_BASE_COLUMNS, ...EXPORT_ACTIVITY_COLUMNS, ...EXPORT_ADDRESS_COLUMNS,
+   ...EXPORT_FINANCE_COLUMNS, ...EXPORT_QUALIF_COLUMNS]
+);
+
+function exportCsv(){
+  if(!allResults.length){ showMsg('Lancez une recherche avant d’exporter.','error'); return; }
+  const cols = selectedColumns();
+  if(!cols.length){ showMsg('Sélectionnez au moins une colonne dans l’onglet Export.','error'); return; }
+  const maxDir = Math.max(0, parseInt(document.getElementById('maxDirigeants').value,10) || 0);
+  const dirFields = [...document.querySelectorAll('#pane-export .export-group:last-of-type [data-col]')]
+    .filter(el=>el.checked).map(el=>el.dataset.col);
+  const includeRaw = document.getElementById('includeRawJson').checked;
+
+  const headers = cols.map(c=>COLUMN_LABELS[c]||c);
+  for(let i=1;i<=maxDir;i++){
+    dirFields.forEach(f=> headers.push(`dirigeant_${i}_${f}`));
+  }
+  if(includeRaw) headers.push('fiche_json');
+
+  const lines = [headers.map(csvEscape).join(';')];
+  allResults.forEach(ent=>{
+    const row = cols.map(c=>getFieldValue(ent,c));
+    const dirigeants = ent.dirigeants || [];
+    for(let i=0;i<maxDir;i++){
+      const d = dirigeants[i] || {};
+      dirFields.forEach(f=> row.push(d[f] ?? ''));
+    }
+    if(includeRaw) row.push(JSON.stringify(ent));
+    lines.push(row.map(csvEscape).join(';'));
+  });
+
+  const csvContent = '\uFEFF' + lines.join('\r\n');
+  const blob = new Blob([csvContent], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `entreprises_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+document.getElementById('btnExport').addEventListener('click', exportCsv);
+</script>
+</body>
+</html>
