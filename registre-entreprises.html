@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Registre des Entreprises — Recherche &amp; Export</title>
+<script src="nix3s-core.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -192,12 +193,20 @@ footer a{color:var(--stamp);}
 .etab-state.actif{background:#e4efe6;color:var(--approve);}
 .etab-state.ferme{background:#f4dede;color:var(--stamp);}
 
+.proc-blocked{border:1px solid var(--stamp);background:#f4dede;color:var(--stamp);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13px;}
+.proc-unknown{border:1px solid #9a7626;background:#fff4d8;color:#725000;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13px;}
+.proc-blocked a,.proc-unknown a{color:inherit;}
+.local-etab{font-size:12px;line-height:1.35;}
+.local-etab .siret{font-family:var(--mono);font-weight:700;color:var(--stamp);}
+.siege-etab{font-size:11.5px;color:var(--muted);line-height:1.35;}
+
 @media (max-width:640px){
   h1{font-size:26px;}
   .stamp{width:104px;height:104px;}
   .stamp .n{font-size:22px;}
 }
 </style>
+<link rel="stylesheet" href="enrichment-ui.css">
 </head>
 <body>
 <div class="wrap">
@@ -236,16 +245,17 @@ footer a{color:var(--stamp);}
       </div>
     </div>
     <div id="messages"></div>
+    <div id="procedureWarnings" role="alert"></div>
   </div>
 
   <div id="results-section" style="display:none;">
     <div class="results-head">
       <div class="section-title" style="margin:0;">Résultats</div>
-      <button class="ghost small" id="btnExport">⬇ Télécharger le CSV</button>
+      <div><button class="ghost small" id="btnSaveList">Ajouter à ma liste</button> <button class="ghost small" id="btnExport">⬇ Télécharger le CSV</button></div>
     </div>
     <table>
       <thead><tr>
-        <th>SIREN</th><th>Entreprise</th><th>Activité (NAF)</th><th>Catégorie</th><th>Commune</th><th>Effectif</th><th></th><th></th>
+        <th>SIREN</th><th>Entreprise</th><th>Activité (NAF)</th><th>Catégorie</th><th>Établissement local</th><th>Siège</th><th>Effectif</th><th></th><th></th>
       </tr></thead>
       <tbody id="resultsBody"></tbody>
     </table>
@@ -253,6 +263,43 @@ footer a{color:var(--stamp);}
       <button id="pgPrev">‹ précédent</button>
       <span id="pgLabel">page 1</span>
       <button id="pgNext">suivant ›</button>
+    </div>
+  </div>
+
+  <section id="nixList" class="nix-list">
+    <div class="results-head"><div><h2>Ma liste d’entreprises</h2><p id="nixSummary">Chargement…</p></div>
+      <div><button class="ghost small" id="nixExport">⬇ Exporter ma liste</button> <button class="primary small" id="nixEnrich" disabled>Enrichir la sélection</button> <button class="ghost small" id="nixSendTwenty" disabled>Envoyer vers Twenty</button><span id="nixTransferCount">0 sélectionnée</span></div>
+    </div>
+    <div class="nix-connection"><span id="nixApifyConnection" role="status">Vérification d’Apify…</span> <button class="ghost small" id="nixCheckApify" type="button">Tester la connexion</button></div>
+    <details id="nixApifySettings" class="nix-apify-settings"><summary id="nixApifySummary">Connecter Apify à cette application locale</summary>
+      <p>La clé reste sur cet ordinateur, côté serveur. Elle n’est jamais ajoutée au fichier HTML ni affichée dans la liste.</p>
+      <form id="nixApifyForm"><label>Clé API Apify <input type="password" name="token" autocomplete="off" required placeholder="Coller la clé Apify"></label><button class="ghost small" type="submit">Enregistrer la clé</button></form>
+      <p id="nixApifyState"></p>
+    </details>
+    <details id="nixTwentySettings" class="nix-apify-settings"><summary id="nixTwentySummary">Connecter Twenty CRM</summary>
+      <p>La clé API reste côté serveur, dans un fichier local non versionné. Elle n'est jamais intégrée au HTML.</p>
+      <form id="nixTwentyForm"><label>Clé API Twenty<input type="password" name="token" autocomplete="off" required placeholder="Créer la clé dans Twenty &gt; Settings &gt; API"></label><button class="ghost small" type="submit">Enregistrer la clé</button></form>
+      <p id="nixTwentyState"></p>
+    </details>
+    <p id="nixNotice" role="status"></p>
+    <div id="nixProcedureWarnings" role="alert"></div>
+    <div id="nixTwentyResult" role="status"></div>
+    <div class="nix-table-wrap"><table><thead><tr><th>Sélection</th><th>SIREN</th><th>Entreprise</th><th>Établissement local</th><th>Siège</th><th>Statut</th><th>Procédure collective</th><th>Twenty</th><th>Site</th><th>Téléphone</th><th>E-mail</th><th>Sources</th><th></th></tr></thead><tbody id="nixBody"></tbody></table></div>
+  </section>
+
+  <div id="nixReview" class="modal-overlay" style="display:none;">
+    <div class="modal-box nix-review"><div class="modal-head"><div><div class="section-title" id="nixReviewTitle">Vérifier une entreprise</div><div id="nixReviewSub" class="section-sub"></div></div><button class="ghost small" id="nixClose">✕ Fermer</button></div>
+      <div id="nixCandidates"></div>
+      <form id="nixReviewForm">
+        <label>Statut<select name="status"><option>À vérifier</option><option>Confirmé</option><option>Introuvable</option></select></label>
+        <label>Site web<input name="site" type="url" placeholder="https://…"></label><label>URL preuve du site<input name="siteSource" type="url" placeholder="https://…"></label>
+        <label>Téléphone professionnel<input name="phone" type="tel"></label><label>URL preuve du téléphone<input name="phoneSource" type="url" placeholder="https://…"></label>
+        <label>E-mail professionnel<input name="email" type="email"></label><label>URL preuve de l’e-mail<input name="emailSource" type="url" placeholder="https://…"></label>
+        <label>URL de preuve de l’identité SIREN<input name="identitySource" type="url" placeholder="https://…"></label>
+        <label>Contrôle SIREN, nom et commune<input name="identityCheck" placeholder="Décrivez la correspondance vérifiée"></label>
+        <label>Note de vérification<textarea name="notes" rows="3"></textarea></label>
+        <p id="nixReviewError" role="alert"></p><button class="primary" type="submit">Enregistrer</button>
+      </form>
     </div>
   </div>
 
@@ -276,7 +323,7 @@ footer a{color:var(--stamp);}
     </div>
   </div>
 
-  <footer>Données publiques — Direction interministérielle du numérique (DINUM) · fichier généré localement dans votre navigateur, aucune donnée n'est envoyée à un serveur tiers.</footer>
+  <footer>Données publiques — Direction interministérielle du numérique (DINUM). Votre liste reste sur cet ordinateur. Les recherches d’enrichissement envoient nom, commune et SIREN à Apify.</footer>
 </div>
 
 <script>
@@ -638,6 +685,7 @@ nafSelected.addEventListener('click', e=>{
    ========================================================= */
 const API_URL = 'https://recherche-entreprises.api.gouv.fr/search';
 let allResults = [];
+let excludedLocal = 0;
 let abortSearch = false;
 let currentPage = 1;
 const PAGE_SIZE = 20;
@@ -675,6 +723,7 @@ async function runSearch(){
   const filters = collectFilters();
   const maxResults = parseInt(document.getElementById('maxResults').value,10) || 1000;
   allResults = [];
+  excludedLocal = 0;
   abortSearch = false;
   currentPage = 1;
   clearMsg();
@@ -705,13 +754,15 @@ async function runSearch(){
       }
       const data = await resp.json();
       const results = data.results || [];
-      allResults = allResults.concat(results);
+      const kept = Nix3sCore.filterResultsByGeography(results, filters);
+      excludedLocal += Math.max(0, results.length - kept.length);
+      allResults = allResults.concat(kept);
       if(totalPages === null) totalPages = data.total_pages || 1;
 
       const pct = totalPages ? Math.min(100, Math.round((page/totalPages)*100)) : 0;
       document.getElementById('progressFill').style.width = pct+'%';
       document.getElementById('progressLabel').textContent =
-        `page ${page}/${totalPages||'?'} · ${allResults.length} entreprise(s) récupérée(s)`;
+        `page ${page}/${totalPages||'?'} — ${allResults.length} entreprise(s) retenue(s)${excludedLocal ? ` • ${excludedLocal} exclue(s) faute d’établissement actif dans la zone` : ''}`;
       document.getElementById('stampCount').textContent = allResults.length;
 
       if(results.length < 25) break;
@@ -720,7 +771,9 @@ async function runSearch(){
       await sleep(180);
     }
     if(allResults.length >= maxResults){
-      showMsg(`Limite de ${maxResults} résultats atteinte — augmentez la limite pour récupérer davantage de lignes.`,'info');
+      showMsg(`Limite de ${maxResults} résultats atteinte - augmentez la limite pour récupérer davantage de lignes.`,'info');
+    } else if(excludedLocal){
+      showMsg(`${excludedLocal} résultat(s) écarté(s) : aucun établissement actif dans le département sélectionné.`,'info');
     }
     renderResults();
   }catch(err){
@@ -788,13 +841,22 @@ function renderPage(){
   const tbody = document.getElementById('resultsBody');
   tbody.innerHTML = rows.map((ent,i)=>{
     const siege = siegeOf(ent);
+    const local = Nix3sCore.localDisplay(ent);
+    const hq = Nix3sCore.headquartersDisplay(ent);
     const idx = start+i;
+    const localHtml = local
+      ? `<div class="local-etab"><span class="siret">${escapeHtml(local.siret || 'SIRET inconnu')}</span><br>${escapeHtml(local.address || 'adresse non renseignée')}<br>${escapeHtml(local.postal || '')} ${escapeHtml(local.commune || '')}${local.department ? ` (${escapeHtml(local.department)})` : ''}${local.isHeadquarters ? ' — siège' : ''}</div>`
+      : '<div class="local-etab">Aucun établissement actif dans la zone</div>';
+    const hqHtml = hq
+      ? `<div class="siege-etab">${escapeHtml(hq.siret || 'SIRET inconnu')}<br>${escapeHtml(hq.address || 'adresse non renseignée')}<br>${escapeHtml(hq.postal || '')} ${escapeHtml(hq.commune || '')}${hq.department ? ` (${escapeHtml(hq.department)})` : ''}</div>`
+      : '-';
     return `<tr>
       <td class="siren">${ent.siren||''}</td>
       <td>${ent.nom_complet || ent.nom_raison_sociale || ''}</td>
-      <td><span class="badge">${ent.activite_principale||'—'}</span>${NAF_MAP[ent.activite_principale] ? `<div class="small-label">${NAF_MAP[ent.activite_principale]}</div>` : ''}</td>
-      <td>${ent.categorie_entreprise||'—'}</td>
-      <td>${communeOf(siege)||'—'}</td>
+      <td><span class="badge">${ent.activite_principale||'-'}</span>${NAF_MAP[ent.activite_principale] ? `<div class="small-label">${NAF_MAP[ent.activite_principale]}</div>` : ''}</td>
+      <td>${ent.categorie_entreprise||'-'}</td>
+      <td>${localHtml}</td>
+      <td>${hqHtml}</td>
       <td>${effectifLabel(ent)}</td>
       <td><details class="fiche"><summary>détail</summary><pre>${escapeHtml(JSON.stringify(ent,null,2))}</pre></details></td>
       <td><button class="ghost small" data-etab-idx="${idx}">Établissements</button></td>
@@ -1069,6 +1131,7 @@ function exportCsv(){
     dirFields.forEach(f=> headers.push(`dirigeant_${i}_${f}`));
   }
   if(includeRaw) headers.push('fiche_json');
+  headers.push('Site officiel','Téléphone professionnel','E-mail professionnel','URL source identité','URL source site','URL source téléphone','URL source e-mail','Statut','Date de vérification','Notes de vérification');
 
   const lines = [headers.map(csvEscape).join(';')];
   allResults.forEach(ent=>{
@@ -1079,6 +1142,8 @@ function exportCsv(){
       dirFields.forEach(f=> row.push(d[f] ?? ''));
     }
     if(includeRaw) row.push(JSON.stringify(ent));
+    const e = (window.nixEnrichment || {})[ent.siren] || {};
+    row.push(e.site||'',e.phone||'',e.email||'',e.identitySource||'',e.siteSource||'',e.phoneSource||'',e.emailSource||'',e.status||'',e.verifiedAt||'',e.notes||'');
     lines.push(row.map(csvEscape).join(';'));
   });
 
@@ -1093,5 +1158,6 @@ function exportCsv(){
 }
 document.getElementById('btnExport').addEventListener('click', exportCsv);
 </script>
+<script src="enrichment-ui.js"></script>
 </body>
 </html>
