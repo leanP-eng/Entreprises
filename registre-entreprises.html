@@ -239,6 +239,7 @@ footer a{color:var(--stamp);}
         <span>Limite de résultats</span>
         <input type="number" id="maxResults" value="1000" min="25" step="25">
       </div>
+      <label class="field-inline"><input type="checkbox" id="appendResults"> Compléter la liste existante</label>
       <div class="progress-wrap" id="progressWrap" style="display:none;">
         <div class="progress-bar"><div id="progressFill"></div></div>
         <div class="progress-label" id="progressLabel"></div>
@@ -253,9 +254,17 @@ footer a{color:var(--stamp);}
       <div class="section-title" style="margin:0;">Résultats</div>
       <div><button class="ghost small" id="btnSaveList">Ajouter à ma liste</button> <button class="ghost small" id="btnExport">⬇ Télécharger le CSV</button></div>
     </div>
+    <div class="actionbar" id="resultsActions">
+      <button class="ghost small" id="resultSelectPage">Sélectionner la page</button>
+      <button class="ghost small" id="resultSelectAll">Tout sélectionner</button>
+      <button class="ghost small" id="resultSelectNone">Désélectionner</button>
+      <button class="ghost small" id="resultDeleteSelected" disabled>Supprimer la sélection</button>
+      <button class="ghost small" id="resultClear" disabled>Vider les résultats</button>
+    </div>
     <table>
       <thead><tr>
-        <th>SIREN</th><th>Entreprise</th><th>Activité (NAF)</th><th>Catégorie</th><th>Établissement local</th><th>Siège</th><th>Effectif</th><th></th><th></th>
+        <th><input type="checkbox" id="resultSelectPageBox" aria-label="Sélectionner la page"></th>
+        <th>SIREN</th><th>Entreprise</th><th>Activité (NAF)</th><th>Catégorie</th><th>Établissement local</th><th>Siège</th><th>Effectif</th><th></th><th></th><th></th>
       </tr></thead>
       <tbody id="resultsBody"></tbody>
     </table>
@@ -269,6 +278,12 @@ footer a{color:var(--stamp);}
   <section id="nixList" class="nix-list">
     <div class="results-head"><div><h2>Ma liste d’entreprises</h2><p id="nixSummary">Chargement…</p></div>
       <div><button class="ghost small" id="nixExport">⬇ Exporter ma liste</button> <button class="primary small" id="nixEnrich" disabled>Enrichir la sélection</button> <button class="ghost small" id="nixSendTwenty" disabled>Envoyer vers Twenty</button><span id="nixTransferCount">0 sélectionnée</span></div>
+    </div>
+    <div class="actionbar" id="nixActions">
+      <button class="ghost small" id="nixSelectAll">Tout sélectionner</button>
+      <button class="ghost small" id="nixSelectNone">Désélectionner</button>
+      <button class="ghost small" id="nixDeleteSelected" disabled>Supprimer la sélection</button>
+      <button class="ghost small" id="nixClear" disabled>Vider ma liste</button>
     </div>
     <div class="nix-connection"><span id="nixApifyConnection" role="status">Vérification d’Apify…</span> <button class="ghost small" id="nixCheckApify" type="button">Tester la connexion</button></div>
     <details id="nixApifySettings" class="nix-apify-settings"><summary id="nixApifySummary">Connecter Apify à cette application locale</summary>
@@ -284,7 +299,12 @@ footer a{color:var(--stamp);}
     <p id="nixNotice" role="status"></p>
     <div id="nixProcedureWarnings" role="alert"></div>
     <div id="nixTwentyResult" role="status"></div>
-    <div class="nix-table-wrap"><table><thead><tr><th>Sélection</th><th>SIREN</th><th>Entreprise</th><th>Établissement local</th><th>Siège</th><th>Statut</th><th>Procédure collective</th><th>Twenty</th><th>Site</th><th>Téléphone</th><th>E-mail</th><th>Sources</th><th></th></tr></thead><tbody id="nixBody"></tbody></table></div>
+    <div class="nix-table-wrap"><table><thead><tr><th><input type="checkbox" id="nixSelectPage" aria-label="Sélectionner la page"></th><th>SIREN</th><th>Entreprise</th><th>Établissement local</th><th>Siège</th><th>Statut</th><th>Procédure collective</th><th>Twenty</th><th>Site</th><th>Téléphone</th><th>E-mail</th><th>Sources</th><th></th></tr></thead><tbody id="nixBody"></tbody></table></div>
+    <div class="pager">
+      <button id="nixPgPrev">‹ précédent</button>
+      <span id="nixPgLabel">page 1</span>
+      <button id="nixPgNext">suivant ›</button>
+    </div>
   </section>
 
   <div id="nixReview" class="modal-overlay" style="display:none;">
@@ -721,6 +741,7 @@ nafInput.addEventListener('keydown', e=>{
    ========================================================= */
 const API_URL = 'https://recherche-entreprises.api.gouv.fr/search';
 let allResults = [];
+const resultSelected = new Set();
 let excludedLocal = 0;
 let abortSearch = false;
 let currentPage = 1;
@@ -759,7 +780,9 @@ async function runSearch(){
   if(!commitNafInput()) return;
   const filters = collectFilters();
   const maxResults = parseInt(document.getElementById('maxResults').value,10) || 1000;
-  allResults = [];
+  const appendResults = !!document.getElementById('appendResults')?.checked;
+  if(!appendResults){ allResults = []; resultSelected.clear(); }
+  const existingSirens = new Set(allResults.map(e=>e.siren));
   excludedLocal = 0;
   abortSearch = false;
   currentPage = 1;
@@ -791,8 +814,10 @@ async function runSearch(){
       }
       const data = await resp.json();
       const results = data.results || [];
-      const kept = Nix3sCore.filterResultsByGeography(results, filters);
-      excludedLocal += Math.max(0, results.length - kept.length);
+      const geo = Nix3sCore.filterResultsByGeography(results, filters);
+      excludedLocal += Math.max(0, results.length - geo.length);
+      const kept = appendResults ? geo.filter(ent => !existingSirens.has(ent.siren)) : geo;
+      kept.forEach(ent => existingSirens.add(ent.siren));
       allResults = allResults.concat(kept);
       if(totalPages === null) totalPages = data.total_pages || 1;
 
@@ -867,14 +892,46 @@ function premierDirigeant(ent){
 }
 
 function renderResults(){
-  document.getElementById('results-section').style.display = allResults.length ? 'block' : 'none';
   currentPage = 1;
+  refreshResults();
+}
+
+function refreshResults(){
+  const totalPages = Math.max(1, Math.ceil(allResults.length/PAGE_SIZE));
+  if(currentPage > totalPages) currentPage = totalPages;
+  if(currentPage < 1) currentPage = 1;
+  document.getElementById('results-section').style.display = allResults.length ? 'block' : 'none';
+  document.getElementById('stampCount').textContent = allResults.length;
   renderPage();
+}
+
+function currentPageRows(){
+  const start = (currentPage-1)*PAGE_SIZE;
+  return allResults.slice(start, start+PAGE_SIZE);
+}
+
+function updateResultSelectionUi(){
+  const pageSirens = currentPageRows().map(e=>e.siren);
+  const onPage = pageSirens.filter(s=>resultSelected.has(s)).length;
+  const box = document.getElementById('resultSelectPageBox');
+  box.checked = pageSirens.length > 0 && onPage === pageSirens.length;
+  box.indeterminate = onPage > 0 && onPage < pageSirens.length;
+  document.getElementById('resultDeleteSelected').disabled = resultSelected.size === 0;
+  document.getElementById('resultClear').disabled = allResults.length === 0;
+}
+
+function deleteResults(sirens){
+  if(!sirens.length) return;
+  const set = new Set(sirens);
+  allResults = allResults.filter(ent => !set.has(ent.siren));
+  sirens.forEach(s => resultSelected.delete(s));
+  refreshResults();
+  showMsg(`${sirens.length} entreprise(s) retirée(s) des résultats.`, 'info');
 }
 
 function renderPage(){
   const start = (currentPage-1)*PAGE_SIZE;
-  const rows = allResults.slice(start, start+PAGE_SIZE);
+  const rows = currentPageRows();
   const tbody = document.getElementById('resultsBody');
   tbody.innerHTML = rows.map((ent,i)=>{
     const siege = siegeOf(ent);
@@ -888,6 +945,7 @@ function renderPage(){
       ? `<div class="siege-etab">${escapeHtml(hq.siret || 'SIRET inconnu')}<br>${escapeHtml(hq.address || 'adresse non renseignée')}<br>${escapeHtml(hq.postal || '')} ${escapeHtml(hq.commune || '')}${hq.department ? ` (${escapeHtml(hq.department)})` : ''}</div>`
       : '-';
     return `<tr>
+      <td><input type="checkbox" data-res-select="${ent.siren}" aria-label="Sélectionner ${ent.siren}" ${resultSelected.has(ent.siren) ? 'checked' : ''}></td>
       <td class="siren">${ent.siren||''}</td>
       <td>${ent.nom_complet || ent.nom_raison_sociale || ''}</td>
       <td><span class="badge">${ent.activite_principale||'-'}</span>${NAF_MAP[ent.activite_principale] ? `<div class="small-label">${NAF_MAP[ent.activite_principale]}</div>` : ''}</td>
@@ -897,12 +955,14 @@ function renderPage(){
       <td>${effectifLabel(ent)}</td>
       <td><details class="fiche"><summary>détail</summary><pre>${escapeHtml(JSON.stringify(ent,null,2))}</pre></details></td>
       <td><button class="ghost small" data-etab-idx="${idx}">Établissements</button></td>
+      <td><button class="ghost small" data-res-delete="${ent.siren}">Supprimer</button></td>
     </tr>`;
   }).join('');
   const totalPages = Math.max(1, Math.ceil(allResults.length/PAGE_SIZE));
   document.getElementById('pgLabel').textContent = `page ${currentPage}/${totalPages} · ${allResults.length} résultat(s)`;
   document.getElementById('pgPrev').disabled = currentPage<=1;
   document.getElementById('pgNext').disabled = currentPage>=totalPages;
+  updateResultSelectionUi();
 }
 document.getElementById('pgPrev').addEventListener('click', ()=>{ if(currentPage>1){currentPage--; renderPage();} });
 document.getElementById('pgNext').addEventListener('click', ()=>{
@@ -916,6 +976,39 @@ document.getElementById('resultsBody').addEventListener('click', e=>{
   const ent = allResults[parseInt(btn.dataset.etabIdx,10)];
   if(ent) openEtablissementsModal(ent);
 });
+
+/* Nettoyage de la liste des résultats */
+document.getElementById('resultsBody').addEventListener('change', e=>{
+  const box = e.target.closest('[data-res-select]'); if(!box) return;
+  if(box.checked) resultSelected.add(box.dataset.resSelect); else resultSelected.delete(box.dataset.resSelect);
+  updateResultSelectionUi();
+});
+document.getElementById('resultsBody').addEventListener('click', e=>{
+  const del = e.target.closest('[data-res-delete]'); if(!del) return;
+  deleteResults([del.dataset.resDelete]);
+});
+document.getElementById('resultSelectPageBox').addEventListener('change', e=>{
+  const pageSirens = currentPageRows().map(x=>x.siren);
+  if(e.target.checked) pageSirens.forEach(s=>resultSelected.add(s)); else pageSirens.forEach(s=>resultSelected.delete(s));
+  renderPage();
+});
+document.getElementById('resultSelectPage').addEventListener('click', ()=>{ currentPageRows().forEach(x=>resultSelected.add(x.siren)); renderPage(); });
+document.getElementById('resultSelectAll').addEventListener('click', ()=>{ allResults.forEach(x=>resultSelected.add(x.siren)); renderPage(); });
+document.getElementById('resultSelectNone').addEventListener('click', ()=>{ resultSelected.clear(); renderPage(); });
+document.getElementById('resultDeleteSelected').addEventListener('click', ()=>{
+  if(!resultSelected.size) return;
+  if(!confirm(`Supprimer ${resultSelected.size} entreprise(s) des résultats ?`)) return;
+  deleteResults([...resultSelected]);
+});
+document.getElementById('resultClear').addEventListener('click', ()=>{
+  if(!allResults.length) return;
+  if(!confirm(`Vider complètement les résultats ? ${allResults.length} entreprise(s) seront retirées de cette liste.`)) return;
+  allResults = [];
+  resultSelected.clear();
+  refreshResults();
+  showMsg('Résultats vidés.', 'info');
+});
+
 document.getElementById('etabClose').addEventListener('click', closeEtablissementsModal);
 document.getElementById('etabOverlay').addEventListener('click', e=>{
   if(e.target.id === 'etabOverlay') closeEtablissementsModal();
