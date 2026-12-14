@@ -1,0 +1,8 @@
+data/
+logs-server-*.log
+node_modules/
+*.tmp
+recette/runtime/
+recette/artifacts/
+recette/app/
+VotrIA-*BACKUP*.zip

@@ -244,7 +244,11 @@
   });
   $('btnSaveList').addEventListener('click', async () => {
     if (!allResults.length) { notice('Lancez d\'abord une recherche.'); return; }
-    const rows = allResults.map(ent => {
+    const source = resultSelected.size
+      ? allResults.filter(ent => resultSelected.has(ent.siren))
+      : allResults;
+    if (!source.length) { notice('Aucune entreprise sélectionnée dans les résultats.'); return; }
+    const rows = source.map(ent => {
       const local = Nix3sCore.localDisplay(ent) || {};
       const hq = Nix3sCore.headquartersDisplay(ent) || {};
       return {

@@ -1,0 +1,29 @@
+.nix-list{margin:32px 0;padding:22px;background:#fff;border:1px solid var(--line,#ddd);border-radius:12px}
+.nix-list h2{font-size:23px;margin:0 0 4px}.nix-list p{margin:0 0 10px}
+.nix-table-wrap{overflow-x:auto}.nix-list table{min-width:1240px}
+.nix-list td{vertical-align:top}.nix-list small{display:block;color:#666;margin-top:4px}
+.proc-legacy{color:#666;font-size:12px}.proc-clear{color:#3f6d4e;font-weight:700}
+.proc-blocked-inline{color:#a22;font-weight:800}.proc-unknown-inline{color:#725000;font-weight:800}
+#nixProcedureWarnings{margin:8px 0}
+.nix-status{font-weight:700}.nix-review{max-width:760px;max-height:88vh;overflow-y:auto}
+.nix-review form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nix-review form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.nix-review form input,.nix-review form select,.nix-review form textarea{font:inherit;padding:9px;border:1px solid #bbb;border-radius:6px;min-width:0}
+.nix-review form label:nth-last-of-type(1),.nix-review form label:nth-last-of-type(2){grid-column:1/-1}
+#nixReviewError{grid-column:1/-1;color:#a22;margin:0}.nix-review form button{justify-self:start}
+#nixCandidates{margin:16px 0}#nixCandidates ul{max-height:190px;overflow:auto;padding-left:20px}
+#nixCandidates li{margin:8px 0;overflow-wrap:anywhere}#nixCandidates li div{font-size:12px;color:#555}
+#nixNotice{color:#725000;min-height:20px}
+.nix-connection{margin:12px 0;padding:10px 12px;background:#edf4fb;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.nix-apify-settings{margin:12px 0 16px;padding:10px 12px;background:#f7f5ec;border-radius:8px;font-size:13px}
+.nix-apify-settings summary{cursor:pointer;font-weight:700}.nix-apify-settings p{margin:8px 0}
+.nix-apify-settings form{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.nix-apify-settings label{display:flex;flex-direction:column;gap:4px;flex:1;min-width:220px}
+.nix-apify-settings input{font:inherit;padding:8px;border:1px solid #bbb;border-radius:6px;width:100%;box-sizing:border-box}
+@media(max-width:650px){.nix-list{padding:12px}.nix-review form{grid-template-columns:1fr}.nix-review form label:nth-last-of-type(1),.nix-review form label:nth-last-of-type(2){grid-column:auto}}
+#nixTransferCount{display:inline-block;margin-left:10px;font-size:12px;color:#555}
+.twenty-present{display:inline-block;padding:2px 7px;border-radius:20px;background:#e4efe6;color:#2f5d3b;font-size:11px;font-weight:700}
+.twenty-created{color:#2f5d3b;font-weight:700}
+#nixTwentyResult{margin:10px 0}#nixTwentyResult>div{margin:6px 0;padding:8px 10px;border-radius:6px}
+#nixTwentyResult .proc-blocked{color:#a22;background:#f4dede;border:1px solid #a22}
+#nixTwentyResult .proc-unknown{color:#725000;background:#fff4d8;border:1px solid #9a7626}
