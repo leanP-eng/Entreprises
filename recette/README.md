@@ -17,6 +17,7 @@ $env:PLAYWRIGHT_MODULE = "C:\chemin\vers\node_modules\playwright"
 node recette/tests/add-selected.js
 node recette/tests/parcours-commercial.js
 node recette/tests/naf-filtres.js
+node recette/tests/filtres-complets.js
 node recette/tests/listes-destructives.js
 node recette/tests/exports-details.js
 node recette/tests/twenty-erreurs.js
